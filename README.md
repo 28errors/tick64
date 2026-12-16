@@ -1,6 +1,6 @@
 # tick64
 
-an AI anticheat for CS2. it reads every player's yaw, pitch and shots, where every enemy is, and whether they're actually visible (vischeck), 64 times a second. then it tells you who looks like they're cheating and shows you the kills that gave them away.
+an AI anticheat for CS2. (working on universal model) it reads every player's yaw, pitch and shots, where every enemy is, and whether they're actually visible (vischeck), 64 times a second. then it tells you who looks like they're cheating and shows you the kills that gave them away.
 
 **model was trained on 735 million moments. 795 real matches. 1,309 known cheaters. 290,943 times an enemy came into view.** that's what it's built on. (a moment is one player at one tick, 3,190 hours of them.)
 

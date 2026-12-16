@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Anticheat for CS2: a scanned match | tick64</title>
+<meta name="description" content="One real match, scanned for cheaters. An AI anticheat that spots aimbots and wallhacks with machine learning, and shows you the kills that gave them away.">
+<meta property="og:title" content="AI Anticheat for CS2: a scanned match | tick64">
+<meta property="og:description" content="One real match, scanned for cheaters. An AI anticheat that spots aimbots and wallhacks with machine learning, and shows you the kills that gave them away.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://28errors.github.io/tick64/report/">
+<meta property="og:image" content="https://28errors.github.io/tick64/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32'/><text x='16' y='23' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='20' fill='%23fff'>64</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../play/style.css">
+<link rel="stylesheet" href="report.css">
+</head>
+<body class="report">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="4"/></symbol>
+<symbol id="i-again" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/></symbol>
+<symbol id="i-ask" viewBox="0 0 24 24"><path d="M8 9a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.3M12 19.5v.1"/></symbol>
+</defs></svg>
+
+<header>
+  <a class="brand" id="home" href="../play/#home">tick64</a>
+  <p class="news">Working on a universal model</p>
+  <nav aria-label="Pages"><a href="../play/#home">Home</a><a href="../play/">Vote on players</a><a href="../report/" aria-current="page">See a scan</a></nav>
+</header>
+
+<main>
+  <section class="hero solo" id="hero">
+    <div>
+      <h1>AI anticheat for CS2</h1>
+      <p id="what">This is one real match it scanned. Every player gets a suspicion score, and you can watch the kills that look wrong.</p>
+      <p class="data">Built on 735 million moments from 795 real matches and 1,309 labeled cheaters.</p>
+    </div>
+    <label class="drop" id="drop" hidden>
+      <input type="file" id="file" accept=".dem,.gz,.bz2,.zst">
+      <span id="d_idle"><b>Drop a match recording here</b><span class="go">Choose a file</span><small id="d_note">.dem, also packed as .gz, .bz2 or .zst. Takes about 2 minutes.</small></span>
+      <span id="d_busy" hidden><b id="d_step" aria-live="polite"></b><i class="bar"><i id="d_bar"></i></i><small id="d_name"></small></span>
+    </label>
+    <p class="sorry" id="sorry" role="alert" hidden></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="head">
+      <p class="tag" id="r_tag"></p>
+      <h2 id="r_head"></h2>
+      <p id="r_text"></p>
+    </div>
+    <div class="watch">
+      <div class="who">
+        <h3>AI suspicion score</h3>
+        <div class="players" id="players" role="group" aria-label="Players, most suspicious first"></div>
+        <div class="why" id="why"></div>
+      </div>
+      <div class="view">
+  <div class="stage">
+    <canvas id="eyes" width="1280" height="720" aria-label="The fight through the player's eyes"></canvas>
+    <canvas id="over" width="1280" height="720" aria-label="The fight, drawn over the view"></canvas>
+    <div class="chip hid" id="see" hidden></div>
+    <div class="chip count" id="count" hidden></div>
+    <div class="real badge">Real CS2 match, rebuilt in 3D</div>
+    <button class="bigplay" id="bigplay" aria-label="Play the clip" hidden><svg><use href="#i-play"/></svg></button>
+    <div class="after" id="after" hidden>
+      <button class="quiet" id="again"><svg><use href="#i-again"/></svg>Watch again</button>
+      <button class="go" id="onward"><i></i><span id="onward_text"></span><svg><use href="#i-next"/></svg></button>
+    </div>
+    <div class="wait" id="wait">Loading the match</div>
+  </div>
+
+  <div class="controls">
+    <button class="ico" id="prev" aria-label="Previous clip"><svg><use href="#i-prev"/></svg></button>
+    <button class="ico main" id="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+    <button class="ico" id="next" aria-label="Next clip"><svg><use href="#i-next"/></svg></button>
+    <div class="scrub"><div class="mark" id="mark"></div><input id="time" type="range" min="0" max="1" step="any" value="0" aria-label="Time in the clip"></div>
+    <button class="txt" id="speed" aria-label="Playback speed">1x</button>
+    <div class="switch" role="group" aria-label="View"><button id="v3" aria-pressed="true">3D</button><button id="v2" aria-pressed="false">2D</button></div>
+  </div>
+        <p class="caption" id="caption" aria-live="polite">&nbsp;</p>
+      </div>
+      <div class="side">
+        <h3 id="k_head"></h3>
+        <div class="rounds" id="rounds" aria-hidden="true"></div>
+        <div class="kills" id="kills"></div>
+      </div>
+    </div>
+  <section class="flat" id="flat" hidden>
+    <div class="legend">
+      <span><i class="me"></i>The player and where they aim</span><span><i class="foe"></i>Enemy behind cover</span><span><i class="open"></i>Enemy in the open</span>
+      <span><i class="mate"></i>Teammates</span><span><i class="other"></i>Other enemies</span><span><i class="ring"></i>Where their team last saw the enemy</span>
+    </div>
+    <canvas id="aim" width="1280" height="200" aria-label="Where the player aims and where the enemy is, over time"></canvas>
+    <p>Blue is where they aim. Red is where the enemy really is. If blue keeps lining up with red, the player may be following the enemy through the wall.</p>
+  </section>
+    <p class="fine" id="fine"></p>
+  </section>
+</main>
+
+<footer>Example match from <a href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection">CS2CD</a> by Loo and Lu&#382;kov, CC BY 4.0. Players are anonymous. Not affiliated with Valve.</footer>
+
+<script src="../play/cs_models.js"></script>
+<script src="../play/view3d.js"></script>
+<script src="report.js" type="module"></script>
+</body>
+</html>

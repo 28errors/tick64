@@ -2,7 +2,7 @@
 
 an AI anticheat for CS2. (working on universal model) it reads every player's yaw, pitch and shots, where every enemy is, and whether they're actually visible (vischeck), 64 times a second. then it tells you who looks like they're cheating and shows you the kills that gave them away.
 
-**model was trained on 735 million moments. 795 real matches. 1,309 known cheaters. 290,943 times an enemy came into view.** that's what it's built on. (a moment is one player at one tick, 3,190 hours of them.)
+**model was built on 735 million moments. 795 real matches. 1,309 known cheaters. 290,943 times an enemy came into view.** that's what it's built on. (a moment is one player at one tick, 3,190 hours of them.)
 
 ## help me check it
 
@@ -27,7 +27,7 @@ i tested it on 795 real matchmaking matches with 1,309 known cheaters in them. e
 
 ## against xguardian
 
-[XGuardian](https://arxiv.org/abs/2601.18068) is an anticheat paper from USENIX Security 2026. it looks at yaw and pitch around each kill. they published their model's answer for every player, so I ran my model on their test set: 9,842 CS:GO players, 555 of them cheaters.
+[XGuardian](https://arxiv.org/abs/2601.18068) is an anticheat paper from USENIX Security 2026. it looks at yaw and pitch around each kill. they published their model's answer for every player, so I trained and ran my model on their test set: 9,842 CS:GO players, 555 of them cheaters.
 
 | | cheaters caught | normal players flagged |
 |---|---|---|

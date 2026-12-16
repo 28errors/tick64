@@ -122,6 +122,7 @@ addEventListener("drop", e => { e.preventDefault(); depth = 0; document.body.cla
 document.addEventListener("keydown", e => { if (clips.length) keys(e); });
 
 init();
+if (!["localhost", "127.0.0.1"].includes(location.hostname)) fetch("https://tick64-votes.tick64-votes.workers.dev/view", { method: "POST", body: '{"page":"scan"}', keepalive: true }).catch(() => {});      // counts a view
 (async () => {
   const old = /^#[0-9a-f]{16}$/.test(location.hash) && location.hash.slice(1);
   fetch("/api/ready").then(r => r.ok ? r.json() : null).then(r => {      // only the scanner on our own computer answers this

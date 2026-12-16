@@ -45,6 +45,7 @@ async function start() {
     save();
   }
   if (REVIEW) return reviewStart();
+  viewed("home");
   const home = location.hash === "#home";
   if (home || !Object.keys(S.votes).length) welcome(); else here(false), askName();
   skip();
@@ -141,6 +142,8 @@ function vote(v) {
 }
 // Saves every vote that isn't saved yet. Only the server's answer says how others voted, so nobody sees it before voting.
 let busy = null;
+// Counts a view: the page's name, nothing else.
+const viewed = page => { if (VOTES && !REVIEW) fetch(VOTES + "/view", { method: "POST", body: JSON.stringify({ page }), keepalive: true }).catch(() => {}); };
 const unsent = () => S.order.filter(i => S.votes[i] && S.sent[i] !== S.votes[i]);
 function send() {
   if (!VOTES || REVIEW) return Promise.resolve(false);
@@ -248,6 +251,7 @@ $("go").onclick = next;
 $("pop").onmouseenter = () => { clearTimeout(popTimer); $("go").classList.remove("run"); };
 $("pop").onmouseleave = () => { if (!$("pop").hidden) countdown(2500); };
 $("begin").onclick = () => askName(() => {
+  viewed("start");
   document.body.classList.remove("intro"); $("intro").hidden = true; here(false); history.replaceState(null, "", location.pathname);
   if (cur && !$("game").hidden) show(0, true);
 });

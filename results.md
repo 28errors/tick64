@@ -8,8 +8,8 @@ the short version. the [readme](README.md) has the main numbers, and [check_resu
 
 | | cheaters caught | clean players flagged |
 |---|---|---|
-| normal setting (5% of unchecked players flagged) | **948 of 1,309 (72%)** | **15 of 1,861 (0.8%)** |
-| strict setting (1%) | 320 (24%) | 2 (0.1%) |
+| normal setting (5% of unchecked players flagged) | **969 of 1,309 (74%)** | **14 of 1,861 (0.8%)** |
+| strict setting (1%) | 336 (26%) | 2 (0.1%) |
 
 ## is it just flagging good players?
 
@@ -34,7 +34,7 @@ i run the wallhack part twice: once with where the hidden enemy really was, once
 ## against other detectors
 
 - **[XGuardian](https://arxiv.org/abs/2601.18068)**: on their own CS:GO test, my aim model caught 509 of 555 cheaters and theirs caught 448, with the same number of normal players flagged. that test only covers aim, not the full detector.
-- **[HAWK](https://arxiv.org/abs/2409.14830)**: this is my own rebuild from the paper, not their code. on cheaters caught it's basically a tie (948 against 933). mine is better at ranking cheaters above clean players in the same match (0.96 against 0.93). one of my four scores uses HAWK's match stats.
+- **[HAWK](https://arxiv.org/abs/2409.14830)**: this is my own rebuild from the paper, not their code. on cheaters caught it's basically a tie (969 against 933). mine is better at ranking cheaters above clean players in the same match (0.96 against 0.93). one of my four scores uses HAWK's match stats.
 
 ## what didn't work
 

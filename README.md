@@ -20,8 +20,8 @@ i tested it on 795 real matchmaking matches with 1,309 known cheaters in them. e
 
 | | |
 |---|---|
-| cheaters caught | **948 of 1,309 (72%)** |
-| clean players wrongly flagged | **15 of 1,861 (0.8%)** |
+| cheaters caught | **969 of 1,309 (74%)** |
+| clean players wrongly flagged | **14 of 1,861 (0.8%)** |
 
 317 of the matches were checked by hand for cheaters. nobody checked the other 478, so i use those to see what normal players look like, and the line is set so 5% of them get flagged. some of those are probably cheaters too.
 

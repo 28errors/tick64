@@ -27,7 +27,7 @@ async function load(folder, scroll) {
   $("r_text").hidden = !!known;
   $("players").innerHTML = rep.players.map(p => `<button aria-pressed="false"><span>${esc(p.name)}</span><b class="l${p.level}">${total(p)}</b></button>`).join("");
   [...$("players").children].forEach((b, k) => { b.setAttribute("aria-label", `${rep.players[k].name}, suspicion score ${total(rep.players[k])} out of 100, ${LEVEL[rep.players[k].level]}`); b.onclick = () => player(k, true); });
-  $("fine").textContent = (known ? "" : "The models learned from Valve matchmaking, so treat FACEIT and pro matches with more care.") + (rep.heard ? "" : " This recording has no sounds in it, so two of the four checks were skipped.");
+  $("fine").textContent = (known ? "" : "The checker learned from Valve matchmaking, so treat FACEIT and pro matches with more care.") + (rep.heard ? "" : " This recording has no sounds in it, so two of the four checks were skipped.");
   $("result").hidden = false;
   await player(0);
   if (scroll) $("result").scrollIntoView({ behavior: "smooth" });
@@ -86,7 +86,8 @@ function state(text, pct, name) {
 }
 function sorry(text) { state(""); $("sorry").textContent = text; $("sorry").hidden = !text; }
 async function scan(file) {
-  if (!file || busy || !ready) return;
+  if (!file || busy) return;
+  if (!ready) return sorry("Uploading needs the local checker running on this computer. Start it with python scripts/report_server.py, then open http://localhost:8780/report/ and upload the demo there.");
   if (!/\.dem(\.(gz|bz2|zst))?$/i.test(file.name)) return sorry("That isn't a match recording. It should end in .dem, .dem.gz, .dem.bz2 or .dem.zst.");
   sorry(""); state("Copying the file", 2, file.name);
   try {
@@ -126,10 +127,9 @@ if (!["localhost", "127.0.0.1"].includes(location.hostname)) fetch("https://tick
 (async () => {
   const old = /^#[0-9a-f]{16}$/.test(location.hash) && location.hash.slice(1);
   fetch("/api/ready").then(r => r.ok ? r.json() : null).then(r => {      // only the scanner on our own computer answers this
-    if (!(ready = !!r?.ready)) return;
-    $("drop").hidden = false; $("hero").classList.remove("solo");
-    $("what").textContent = "Scan a match recording. Every player gets a suspicion score, and you can watch the kills that look wrong.";
-  }).catch(() => {});
+    ready = !!r?.ready;
+    if (ready) $("what").textContent = "Upload a CS2 demo. Every player gets a suspicion score, and you can watch the clips that look wrong.";
+  }).catch(() => { ready = false; });
   if (old) try { return await load(`/scans/${old}/`); } catch { history.replaceState(null, "", location.pathname); }
   load("data/").catch(e => { console.error(e); sorry("The example didn't load. Check your connection and reload the page."); });
 })();

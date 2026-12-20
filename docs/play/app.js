@@ -174,9 +174,9 @@ function thanks() {
   const id = S.order[S.at], v = S.votes[id], t = info(id).truth, n = points(100 / Math.max(info(id).top, .01));
   $("t_stamp").className = "stamp " + v; icon($("t_stamp"), { x: "aim", c: "check", u: "ask" }[v]);
   $("t_you").innerHTML = `${YOU[v]} ${info(id).name}`;
-  $("t_model").innerHTML = t === "control" ? "Our detector didn't flag them." : `${t === "unknown" ? "Status <b>unknown</b>, but our" : "Our"} detector flagged them as <b class="a">suspicious</b>.`;
+  $("t_model").innerHTML = t === "control" ? "The checker didn't flag them." : `${t === "unknown" ? "Status <b>unknown</b>, but the" : "The"} checker flagged them as <b class="a">suspicious</b>.`;
   $("t_known").innerHTML = KNOWN[t];
-  $("t_odds").innerHTML = `<span>AI suspicion score <b>${n}</b>/100</span><i><b style="width:${n}%"></b></i><small>${t === "control" ? "" : `Strongest sign: ${SIGN[strongest(id)]}. `}Most normal players score under 25.</small>`;
+  $("t_odds").innerHTML = `<span>Suspicion score <b>${n}</b>/100</span><i><b style="width:${n}%"></b></i><small>${t === "control" ? "" : `Strongest sign: ${SIGN[strongest(id)]}. `}Most normal players score under 25.</small>`;
   crowd(id);
   $("go_text").textContent = votedIn(batch()) >= inBatch(batch()).length ? "Finish this batch" : "Next player";
   $("pop").hidden = false; $("go").focus({ preventScroll: true });

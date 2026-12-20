@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Anticheat for CS2: a scanned match | tick64</title>
-<meta name="description" content="One real match, scanned for cheaters. An AI anticheat that spots aimbots and wallhacks with machine learning, and shows you the kills that gave them away.">
-<meta property="og:title" content="AI Anticheat for CS2: a scanned match | tick64">
-<meta property="og:description" content="One real match, scanned for cheaters. An AI anticheat that spots aimbots and wallhacks with machine learning, and shows you the kills that gave them away.">
+<title>tick64: CS2 replay cheat checker | upload a demo</title>
+<meta name="description" content="Drop a CS2 demo and see who looks like they're cheating. The checker reads the replay and shows the clips behind every flag. A person still decides.">
+<meta property="og:title" content="tick64: CS2 replay cheat checker | upload a demo">
+<meta property="og:description" content="Drop a CS2 demo and see who looks like they're cheating. The checker reads the replay and shows the clips behind every flag. A person still decides.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://28errors.github.io/tick64/report/">
 <meta property="og:image" content="https://28errors.github.io/tick64/img/share.png">
@@ -32,20 +32,20 @@
 
 <header>
   <a class="brand" id="home" href="../play/#home">tick64</a>
-  <p class="news">Working on a universal model</p>
-  <nav aria-label="Pages"><a href="../play/#home">Home</a><a href="../play/">Vote on players</a><a href="../report/" aria-current="page">See a scan</a></nav>
+  <p class="news">drop a demo</p>
+  <nav aria-label="Pages"><a href="../play/#home">Home</a><a href="../play/">Vote on players</a><a href="../report/" aria-current="page">Upload a demo</a></nav>
 </header>
 
 <main>
-  <section class="hero solo" id="hero">
+  <section class="hero" id="hero">
     <div>
-      <h1>AI anticheat for CS2</h1>
-      <p id="what">This is one real match it scanned. Every player gets a suspicion score, and you can watch the kills that look wrong.</p>
+      <h1>CS2 replay cheat checker</h1>
+      <p id="what">Upload a CS2 demo. Every player gets a suspicion score, and you can watch the clips that look wrong.</p>
       <p class="data">Built on 735 million moments from 795 real matches and 1,309 labeled cheaters.</p>
     </div>
-    <label class="drop" id="drop" hidden>
+    <label class="drop" id="drop">
       <input type="file" id="file" accept=".dem,.gz,.bz2,.zst">
-      <span id="d_idle"><b>Drop a match recording here</b><span class="go">Choose a file</span><small id="d_note">.dem, also packed as .gz, .bz2 or .zst. Takes about 2 minutes.</small></span>
+      <span id="d_idle"><b>Upload a demo</b><span class="go">Choose a .dem file</span><small id="d_note">Drop it here or choose a file. .dem, .dem.gz, .dem.bz2 or .dem.zst. Takes about 2 minutes.</small></span>
       <span id="d_busy" hidden><b id="d_step" aria-live="polite"></b><i class="bar"><i id="d_bar"></i></i><small id="d_name"></small></span>
     </label>
     <p class="sorry" id="sorry" role="alert" hidden></p>
@@ -59,7 +59,7 @@
     </div>
     <div class="watch">
       <div class="who">
-        <h3>AI suspicion score</h3>
+        <h3>Suspicion score</h3>
         <div class="players" id="players" role="group" aria-label="Players, most suspicious first"></div>
         <div class="why" id="why"></div>
       </div>

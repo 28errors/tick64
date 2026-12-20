@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cheating or clean? AI Anticheat for CS2 | tick64</title>
-<meta name="description" content="Our AI anticheat flagged 36 CS2 players using machine learning. Watch their real matches rebuilt in 3D and vote: cheating or clean?">
-<meta property="og:title" content="Cheating or clean? AI Anticheat for CS2 | tick64">
-<meta property="og:description" content="Our AI anticheat flagged 36 CS2 players using machine learning. Watch their real matches rebuilt in 3D and vote: cheating or clean?">
+<title>Cheating or clean? CS2 replay cheat checker | tick64</title>
+<meta name="description" content="A CS2 replay cheat checker flagged 36 players out of 4,629. Watch their real matches rebuilt in 3D and vote: cheating or clean?">
+<meta property="og:title" content="Cheating or clean? CS2 replay cheat checker | tick64">
+<meta property="og:description" content="A CS2 replay cheat checker flagged 36 players out of 4,629. Watch their real matches rebuilt in 3D and vote: cheating or clean?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://28errors.github.io/tick64/play/">
 <meta property="og:image" content="https://28errors.github.io/tick64/img/share.png">
@@ -32,17 +32,18 @@
 
 <header>
   <a class="brand" id="home" href="../play/#home">tick64</a>
-  <p class="news">Working on a universal model</p>
-  <nav aria-label="Pages"><a href="../play/#home" id="n_home">Home</a><a href="../play/" id="n_vote" aria-current="page">Vote on players</a><a href="../report/">See a scan</a></nav>
+  <p class="news">drop a demo</p>
+  <nav aria-label="Pages"><a href="../play/#home" id="n_home">Home</a><a href="../play/" id="n_vote" aria-current="page">Vote on players</a><a href="../report/">Upload a demo</a></nav>
 </header>
 
 <main id="intro" hidden>
   <div>
     <h1>Are these players cheating?</h1>
-    <p>We ran our AI anticheat on <b>4,629 unlabeled players</b>. The model determined these <b>36</b> to be the most suspicious. Now we need people to tell us if it's right. The clips are real CS2 matches, rebuilt in 3D.</p>
+    <p>We checked <b>4,629 unlabeled players</b> with a replay cheat checker. It flagged <b>36</b> as the most suspicious. Now we need people to tell us if it's right. The clips are real CS2 matches, rebuilt in 3D.</p>
     <button class="go" id="begin">Start voting</button>
+    <a class="go" href="../report/" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:700;border-radius:2px">Upload a demo</a>
     <p class="small">You get a batch of 9 players. Stop whenever you want, every vote is saved. No account needed.<br>The matches come from <a href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection">CS2CD</a>, a public set of real CS2 match recordings made for cheat detection research. Player names are removed.</p>
-    <p class="small">Want to see a whole match? <a href="../report/">Look at a scan</a></p>
+    <p class="small">Got a demo of your own? <a href="../report/">Upload it on the scan page</a></p>
   </div>
 </main>
 
@@ -51,7 +52,7 @@
     <h1>Is this player cheating?</h1>
     <div class="progress" id="progress" role="img" aria-label="Progress"></div>
     <p id="name"></p>
-    <p id="sub">Our AI anticheat scanned 463 CS2 games (4,629 players) and flagged 36 of them as suspicious.</p>
+    <p id="sub">We checked 463 CS2 games (4,629 players) and flagged 36 of them as suspicious.</p>
     <button class="plain" id="stop" hidden>I'm done voting</button>
   </div>
 
@@ -59,7 +60,7 @@
   <div class="stage">
     <canvas id="eyes" width="1280" height="720" aria-label="The fight through the player's eyes"></canvas>
     <canvas id="over" width="1280" height="720" aria-label="The fight, drawn over the view"></canvas>
-    <div class="chip hid" id="see" hidden>Model flagged player as suspicious</div>
+    <div class="chip hid" id="see" hidden>Flagged player as suspicious</div>
     <div class="chip count" id="count" hidden></div>
     <div class="real badge">Real CS2 match, rebuilt in 3D</div>
     <button class="bigplay" id="bigplay" aria-label="Play the clip" hidden><svg><use href="#i-play"/></svg></button>
@@ -144,11 +145,11 @@
     <button class="quiet" id="other" hidden></button>
   </div>
   <p class="small" id="e_note" aria-live="polite"></p>
-  <p class="small"><a href="../report/">See a whole match scanned</a></p>
+  <p class="small"><a href="../report/">Upload your own demo</a></p>
   <ol id="e_list"></ol>
 </main>
 
-<footer><a href="../report/">See a scan</a><br>Match data from <a href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection">CS2CD</a> by Loo and Lu&#382;kov, CC BY 4.0. Players are anonymous. Not affiliated with Valve.</footer>
+<footer><a href="../report/">Upload a demo</a><br>Match data from <a href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection">CS2CD</a> by Loo and Lu&#382;kov, CC BY 4.0. Players are anonymous. Not affiliated with Valve.</footer>
 
 <script src="cs_models.js"></script>
 <script src="view3d.js"></script>

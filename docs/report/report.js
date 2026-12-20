@@ -131,7 +131,6 @@ if (!["localhost", "127.0.0.1"].includes(location.hostname)) fetch("https://tick
   const old = /^#[0-9a-f]{16}$/.test(location.hash) && location.hash.slice(1);
   fetch("/api/ready").then(r => r.ok ? r.json() : null).then(r => {      // only the scanner on our own computer answers this
     ready = !!r?.ready;
-    if (ready) $("what").textContent = "Upload a CS2 demo. Every player gets a suspicion score, and you can watch the clips that look wrong.";
   }).catch(() => { ready = false; });
   if (old) try { return await load(`/scans/${old}/`); } catch { history.replaceState(null, "", location.pathname); }
   load("data/").catch(e => { console.error(e); sorry("The example didn't load. Check your connection and reload the page."); });

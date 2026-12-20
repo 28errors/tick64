@@ -1,6 +1,8 @@
 # tick64
 
-tick64 is a cheat checker for CS2 demos. drop in a match file and it reads every player's aim, shots, movement, and what their team could know, 64 times a second. then it shows you who looks like they're cheating and the clips that give them away. a person decides what to do with that. it never bans anyone.
+tick64 is a CS2 cheat forensics scanner. drop in a match file and it reads every player's aim, shots, movement, and what their team could know, 64 times a second. built a behavior model to pick up the human behavior humans exhibit in a fight, then flags the moments where it stops looking human. a person decides what to do with that. it never bans anyone.
+
+it looks for four things: **aim** that snaps or corrects like a machine, **hidden enemies** the player shouldn't know are there, **movement** that doesn't flow like a person's, and **accuracy and timing** that are too fast and too clean.
 
 **built from 795 real matches and 1,309 known cheaters.** 735 million moments is what that comes to, or 3,190 hours of player time.
 

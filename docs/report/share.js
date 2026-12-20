@@ -56,7 +56,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   g.textBaseline = "alphabetic";
   // header
   g.font = `700 21px ${FAM}`; g.fillStyle = ink; g.fillText("tick64", PAD, 35);
-  g.font = `500 12px ${FAM}`; g.fillStyle = mute; g.textAlign = "right"; g.fillText("CS2 replay cheat checker", SW - PAD, 35); g.textAlign = "left";
+  g.font = `500 12px ${FAM}`; g.fillStyle = mute; g.textAlign = "right"; g.fillText("CS2 cheat forensics scanner", SW - PAD, 35); g.textAlign = "left";
   fit(g, title, PAD, 76, SW - 2 * PAD, 25, 600, ink);
   const flagLine = `${flag.length} flagged`;
   g.font = `500 13.5px ${FAM}`; g.fillStyle = mute;
@@ -127,7 +127,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   // footer
   g.strokeStyle = line; g.beginPath(); g.moveTo(0, SH - 30); g.lineTo(SW, SH - 30); g.stroke();
   g.font = `500 11px ${FAM}`; g.fillStyle = mute;
-  g.fillText("tick64 · CS2 replay cheat checker", PAD, SH - 12);
+  g.fillText("tick64 · CS2 cheat forensics scanner", PAD, SH - 12);
   g.textAlign = "right"; g.fillText("A flag is a lead, not proof.  ·  28errors.github.io/tick64", SW - PAD, SH - 12); g.textAlign = "left";
 }
 

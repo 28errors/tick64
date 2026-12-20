@@ -60,7 +60,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   fit(g, title, PAD, 76, SW - 2 * PAD, 25, 600, ink);
   const flagLine = `${flag.length} flagged`;
   g.font = `500 13.5px ${FAM}`; g.fillStyle = mute;
-  g.fillText(`${map} match · ${rep.rounds} rounds · ${rep.players.length} players checked · ${flagLine}`, PAD, 99);
+  g.fillText(`${map} match, ${rep.rounds} rounds, ${rep.players.length} players checked, ${flagLine}`, PAD, 99);
   g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 114); g.lineTo(SW, 114); g.stroke();
 
   // columns
@@ -88,8 +88,8 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
     g.fillText(v == null ? "Skipped" : String(checkScore(v)), leftX + leftW, y); g.textAlign = "left";
   });
 
-  // right: the moments list
-  g.font = `600 12px ${FAM}`; g.fillStyle = mute; g.fillText("MOMENTS", rightX, 139);
+  // right: the suspicious moments list
+  g.font = `600 12px ${FAM}`; g.fillStyle = mute; g.fillText("SUSPICIOUS MOMENTS", rightX, 139);
   const list = (items || []).filter(m => m.clip != null).slice(0, 9);
   const mh = 40, mTop = 150;
   list.forEach((m, i) => {
@@ -99,7 +99,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
       g.fillStyle = red; g.fillRect(rightX - 5, y + 3, 2, mh - 9);
     }
     g.font = `${on ? 700 : 600} 11.5px ${FAM}`; g.fillStyle = ink;
-    g.fillText(cut(g, `R${m.round ?? "?"} · ${gunName(m.gun) || m.gun || "kill"}`, rightW - 27), rightX, y + 15);
+    g.fillText(cut(g, `R${m.round ?? "?"}  ${gunName(m.gun) || m.gun || "kill"}`, rightW - 27), rightX, y + 15);
     g.textAlign = "right"; g.fillStyle = m.odd ? red : mute; g.font = `700 11.5px ${FAM}`;
     g.fillText(String(momentScore(m)), rightX + rightW - 3, y + 15); g.textAlign = "left";
     const why = (m.why || []).join(". ") || (m.odd ? "Mouse does not move like a normal player's" : (m.head ? "Headshot" : "Kill"));
@@ -118,6 +118,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   g.font = `700 11.5px ${FAM}`;
   if (chip) { const w = g.measureText(chip).width + 18; g.fillStyle = "rgba(0,0,0,.84)"; rr(g, stageX + 9, stageY + 9, w, 24, 2); g.fill(); g.fillStyle = "#fff"; g.fillText(chip, stageX + 18, stageY + 25); }
   { const w = g.measureText(count).width + 18; g.fillStyle = "rgba(0,0,0,.84)"; rr(g, stageX + stageW - 9 - w, stageY + 9, w, 24, 2); g.fill(); g.fillStyle = "#fff"; g.fillText(count, stageX + stageW - 9 - w + 9, stageY + 25); }
+  { const banner = "REAL CS2 MATCH REBUILT IN 3D"; g.font = `700 10.5px ${FAM}`; const bw = g.measureText(banner).width + 20; g.fillStyle = "rgba(0,0,0,.86)"; rr(g, stageX + (stageW - bw) / 2, stageY + 9, bw, 24, 2); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(banner, stageX + stageW / 2, stageY + 25); g.textAlign = "left"; }
 
   // caption
   const cap = $("caption")?.textContent.trim() || "";
@@ -127,8 +128,8 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   // footer
   g.strokeStyle = line; g.beginPath(); g.moveTo(0, SH - 30); g.lineTo(SW, SH - 30); g.stroke();
   g.font = `500 11px ${FAM}`; g.fillStyle = mute;
-  g.fillText("tick64 · CS2 cheat forensics scanner", PAD, SH - 12);
-  g.textAlign = "right"; g.fillText("A flag is a lead, not proof.  ·  28errors.github.io/tick64", SW - PAD, SH - 12); g.textAlign = "left";
+  g.fillText("tick64, CS2 cheat forensics scanner", PAD, SH - 12);
+  g.textAlign = "right"; g.fillText("A flag is a lead, not proof.  28errors.github.io/tick64", SW - PAD, SH - 12); g.textAlign = "left";
 }
 
 export async function saveGif({ rep, who, items, mapName, gunName, scoreOf, momentScore, checks, checkScore }) {

@@ -4,7 +4,7 @@
 const View3D=(()=>{
 const VS=`attribute vec3 p;attribute vec3 k;attribute vec3 nr;uniform mat4 m,o;varying vec3 w,q,wn;void main(){vec4 a=o*vec4(p,1.);w=a.xyz;q=k;wn=(o*vec4(nr,0.)).xyz;gl_Position=m*a;}`;
 const FS=`#extension GL_OES_standard_derivatives:enable
-precision highp float;uniform vec4 c,tint;uniform vec3 eye;uniform float map;varying vec3 w,q,wn;
+precision highp float;uniform vec4 c,tint;uniform vec3 eye;uniform float map,sm;varying vec3 w,q,wn;
 float h21(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
@@ -42,22 +42,22 @@ if(map>.5){
  vec3 lit=albedo*(amb+vec3(1.04,.96,.83)*diff*.42);
  vec3 fogC=vec3(.70,.79,.90);float fog=1.-exp(-d/6200.);
  gl_FragColor=vec4(mix(lit,fogC,fog),1.);}
-else{vec3 V=normalize(eye-w);float l=map<-.5?1.:.56+.42*max(fn.z,0.)+.20*abs(dot(fn,normalize(vec3(.5,.7,.3))));
+else{vec3 V=normalize(eye-w);vec3 nrm=sm>.5?normalize(wn):fn;if(sm>.5&&dot(nrm,V)<0.)nrm=-nrm;float l=map<-.5?1.:.56+.42*max(nrm.z,0.)+.20*abs(dot(nrm,normalize(vec3(.5,.7,.3))));
  vec3 L=normalize(vec3(.45,.62,.64));vec3 H=normalize(L+V);
- float spec=map<-.5?0.:pow(max(dot(fn,H),0.),28.)*.30;float rim=pow(1.-max(dot(fn,V),0.),3.)*.09;
+ float spec=map<-.5?0.:pow(max(dot(nrm,H),0.),28.)*.30;float rim=pow(1.-max(dot(nrm,V),0.),3.)*.09;
  vec3 col=c.rgb*q*l+vec3(1.)*spec+q.rgb*rim;
  gl_FragColor=vec4(mix(col,tint.rgb*(.75+.35*l),tint.a),c.a);}}`;
 const {SHAPES,LOOK,gun}=CSModels,R=Math.PI/180;
 // Real CS2 models, baked to vertex colours and gzip-packed. Loaded for any gun shown; falls back to the built-in model.
 const HERE=new URL("data/guns/",document.currentScript.src);
-const SLUG={"AK-47":"ak47","M4A4":"m4a4","M4A1-S":"m4a1s","AWP":"awp","SSG 08":"ssg08","SCAR-20":"scar20","G3SG1":"g3sg1","AUG":"aug","Galil AR":"galilar","MP9":"mp9","MAC-10":"mac10","MP7":"mp7","PP-Bizon":"bizon","P90":"p90","Nova":"nova","Sawed-Off":"sawedoff","Negev":"negev","Desert Eagle":"deagle","Glock-18":"glock18","USP-S":"usp_silencer","P2000":"hkp2000","Five-SeveN":"fiveseven","P250":"p250","CZ75-Auto":"cz75a","Dual Berettas":"elite","Tec-9":"tec9","R8 Revolver":"revolver","Zeus x27":"taser","knife":"knife","grenade":"hegrenade","smoke":"smokegrenade","flash":"flashbang","fire":"molotov","firecan":"incendiary","bomb":"c4"};
+const SLUG={"AK-47":"ak47","M4A4":"m4a4","M4A1-S":"m4a1s","AWP":"awp","SSG 08":"ssg08","SCAR-20":"scar20","G3SG1":"g3sg1","AUG":"aug","Galil AR":"galilar","MP9":"mp9","MAC-10":"mac10","MP7":"mp7","PP-Bizon":"bizon","P90":"p90","Nova":"nova","Sawed-Off":"sawedoff","Negev":"negev","Desert Eagle":"deagle","Glock-18":"glock18","USP-S":"usp_silencer","P2000":"hkp2000","Five-SeveN":"fiveseven","P250":"p250","CZ75-Auto":"cz75a","Dual Berettas":"elite","Tec-9":"tec9","R8 Revolver":"revolver","Zeus x27":"taser","knife":"knife","grenade":"hegrenade","smoke":"smokegrenade","flash":"flashbang","fire":"molotov","firecan":"incendiary","bomb":"c4","__arms_rifle":"arms_rifle","__arms_pistol":"arms_pistol","__human_ct":"human_ct","__human_t":"human_t"};
 const gunReal=new Set(),gunTry=new Set();let lastS=null;
 let gl,c,U={},B={},maps={},now=null;
 const buf=a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return {b,n:a.length/6};};
 function init(canvas){c=canvas;gl=c.getContext("webgl",{antialias:true,stencil:true,preserveDrawingBuffer:true});if(!gl)return false;
  gl.getExtension("OES_standard_derivatives");gl.getExtension("OES_element_index_uint");
  const pr=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(h);gl.attachShader(pr,h);}
- gl.bindAttribLocation(pr,0,"p");gl.bindAttribLocation(pr,1,"k");gl.bindAttribLocation(pr,2,"nr");gl.linkProgram(pr);gl.useProgram(pr);for(const n of ["m","o","c","tint","eye","map"])U[n]=gl.getUniformLocation(pr,n);
+ gl.bindAttribLocation(pr,0,"p");gl.bindAttribLocation(pr,1,"k");gl.bindAttribLocation(pr,2,"nr");gl.linkProgram(pr);gl.useProgram(pr);for(const n of ["m","o","c","tint","eye","map","sm"])U[n]=gl.getUniformLocation(pr,n);
  gl.enableVertexAttribArray(0);gl.disableVertexAttribArray(2);gl.vertexAttrib3f(2,0,0,1);for(const k in SHAPES)B[k]=buf(SHAPES[k]);return true;}
 function vnormals(v,t){const n=new Float32Array(v.length);for(let i=0;i<t.length;i+=3){const a=t[i]*3,b=t[i+1]*3,c=t[i+2]*3;const ux=v[b]-v[a],uy=v[b+1]-v[a+1],uz=v[b+2]-v[a+2],wx=v[c]-v[a],wy=v[c+1]-v[a+1],wz=v[c+2]-v[a+2];const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;for(const j of [a,b,c]){n[j]+=nx;n[j+1]+=ny;n[j+2]+=nz;}}for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2]);if(l>1e-9){n[i]/=l;n[i+1]/=l;n[i+2]/=l;}else{n[i]=0;n[i+1]=0;n[i+2]=1;}}return n;}
 function upload(v,t){const b=gl.createBuffer(),i=gl.createBuffer(),nb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,t,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.bufferData(gl.ARRAY_BUFFER,vnormals(v,t),gl.STATIC_DRAW);now=null;return {v:b,i:i,nb:nb,n:t.length};}
@@ -83,7 +83,7 @@ function camera(eye,yaw,pitch,fov,asp,N=3,F=16000){const {f,r,u}=axes(yaw,pitch)
  const m=new Float32Array(16);for(let k=0;k<4;k++){m[k*4]=X[k];m[k*4+1]=Y[k];m[k*4+2]=Z[k];m[k*4+3]=W[k];}return m;}
 // ---- drawing one part
 let tint=[0,0,0,0],alpha=1;
-function part(b,m,col=[1,1,1]){if(now!==b){gl.bindBuffer(gl.ARRAY_BUFFER,b.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.disableVertexAttribArray(2);gl.vertexAttrib3f(2,0,0,1);now=b;}
+function part(b,m,col=[1,1,1]){if(now!==b){gl.bindBuffer(gl.ARRAY_BUFFER,b.b);if(b.smooth){gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,36,24);gl.uniform1f(U.sm,1);}else{gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.disableVertexAttribArray(2);gl.vertexAttrib3f(2,0,0,1);gl.uniform1f(U.sm,0);}now=b;}
  gl.uniformMatrix4fv(U.o,false,m);gl.uniform4f(U.c,...col,alpha);gl.uniform4fv(U.tint,tint);gl.drawArrays(gl.TRIANGLES,0,b.n);}
 function bone(m,a,b,r,col){const z=sub(b,a),n=unit(z),x=unit(cross(Math.abs(n[2])>.9?[1,0,0]:[0,0,1],n)),y=cross(n,x);part(B.limb,mul(m,mat(x.map(v=>v*r),y.map(v=>v*r),z,a)),col);}
 // the middle joint of two bones of length p and q, bent toward `to`
@@ -91,9 +91,16 @@ function joint(a,b,p,q,to){const d=sub(b,a),l=Math.min(len(d),p+q-.01),n=unit(d)
 function loadRealGun(key){const slug=SLUG[key];if(!slug||gunReal.has(key)||gunTry.has(key))return;gunTry.add(key);
  fetch(new URL(slug+".bin",HERE)).then(r=>{if(!r.ok)throw Error(r.status);return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}).then(ab=>{
   const dv=new DataView(ab),nv=dv.getUint32(0,true),nt=dv.getUint32(4,true);let o=8;
-  const q=new Int16Array(ab,o,nv*3);o+=nv*6;const c=new Uint8Array(ab,o,nv*3);o+=nv*3;const ix=new Uint32Array(ab,o,nt*3);
-  const out=new Float32Array(nt*3*6);for(let i=0,k=0;i<nt*3;i++){const v=ix[i];out[k++]=q[v*3]/100;out[k++]=q[v*3+1]/100;out[k++]=q[v*3+2]/100;out[k++]=c[v*3]/255;out[k++]=c[v*3+1]/255;out[k++]=c[v*3+2]/255;}
-  B[key]=buf(out);gunReal.add(key);if(lastS)draw(lastS);
+  const q=new Int16Array(ab,o,nv*3);o+=nv*6;const c=new Uint8Array(ab,o,nv*3);o+=nv*3;const ix=new Uint32Array(ab.slice(o,o+nt*12));o+=nt*12;
+  let out;
+  if(ab.byteLength>=o+nv*3){
+   const nn=new Int8Array(ab,o,nv*3);out=new Float32Array(nt*3*9);for(let i=0,k=0;i<nt*3;i++){const v=ix[i];out[k++]=q[v*3]/100;out[k++]=q[v*3+1]/100;out[k++]=q[v*3+2]/100;out[k++]=c[v*3]/255;out[k++]=c[v*3+1]/255;out[k++]=c[v*3+2]/255;out[k++]=nn[v*3]/127;out[k++]=nn[v*3+1]/127;out[k++]=nn[v*3+2]/127;}
+   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,out,gl.STATIC_DRAW);B[key]={b,n:out.length/9,smooth:true};
+  }else{
+   out=new Float32Array(nt*3*6);for(let i=0,k=0;i<nt*3;i++){const v=ix[i];out[k++]=q[v*3]/100;out[k++]=q[v*3+1]/100;out[k++]=q[v*3+2]/100;out[k++]=c[v*3]/255;out[k++]=c[v*3+1]/255;out[k++]=c[v*3+2]/255;}
+   B[key]=buf(out);
+  }
+  gunReal.add(key);if(lastS)draw(lastS);
  }).catch(e=>console.warn("real gun",key,e.message));}
 const gunBuf=g=>{if(!gunReal.has(g.key))loadRealGun(g.key);return B[g.key]||(B[g.key]=buf(g.make().get()));};
 function flash(m,g,size){const k=tint,a=gl.isEnabled(gl.DEPTH_TEST);tint=[0,0,0,0];gl.uniform1f(U.map,-1);part(B.star,mul(m,at(g.muzzle,[size,size,size])),[1,1,1]);gl.uniform1f(U.map,0);tint=k;}
@@ -102,6 +109,12 @@ function flash(m,g,size){const k=tint,a=gl.isEnabled(gl.DEPTH_TEST);tint=[0,0,0,
 const lay=a=>mul(turn(Math.PI/2),mul(tip(a),turn(-Math.PI/2)));
 function person(P,ghost){const dead=P.fall>=0,q=dead?Math.min(1,P.fall/.95):0,over=q*q*(3-2*q),sink=Math.sin(Math.PI*Math.min(1,q*1.1))*.75;
  const L=P.ct?LOOK.ct:LOOK.t,d=dead?Math.max((P.duck||0)*(1-over),sink):P.duck||0,feet=at([P.x,P.y,P.z+5*over]),m=dead?mul(feet,mul(turn(P.away),mul(tip(over*1.5),turn(P.yaw*R-P.away)))):mul(feet,turn(P.yaw*R)),g=gun(P.gun),pit=Math.max(-60,Math.min(60,P.pitch||0))*R;
+ const hk=P.ct?"__human_ct":"__human_t";if(!gunReal.has(hk))loadRealGun(hk);
+ if(gunReal.has(hk)){
+  part(B[hk],m);
+  if(!ghost&&!dead)part(gunBuf(g),mul(m,at([13,-2.5,49-14*d])));
+  return;
+ }
  const hip=37-17*d,C=Math.cos(P.yaw*R),S=Math.sin(P.yaw*R),mv=P.move||[0,0],fx=mv[0]*C+mv[1]*S,fy=-mv[0]*S+mv[1]*C,go=Math.min(1,Math.hypot(fx,fy));
  // legs: a step along the way they're moving, knees forward
  for(const s of [1,-1]){const ph=(P.step||0)+(s>0?0:Math.PI),k=Math.sin(ph)*15*go,up=Math.max(0,Math.cos(ph))*7*go,u=go>.05?[fx/go,fy/go]:[0,0];
@@ -131,13 +144,18 @@ function myGun(S){ // the gun in the player's own hands
  const V=S.view,g=gun(V.gun),{f,r,u}=axes(S.yaw,S.pitch),kick=V.shot>=0&&V.shot<12?1-V.shot/12:0,bob=V.go?Math.sin(V.step||0)*.25*V.go:0,l=r.map(v=>-v);
  const base=mat(f,l,u,S.eye),o=g.kind==="rifle"?[11.5-kick*2.2,-3.9+bob,-4.6+kick*.3-Math.abs(bob)]:g.kind==="pistol"?[14.5-kick*2,-3.3+bob,-3.9+kick*.6-Math.abs(bob)]:g.kind==="bomb"?[17,0,-8.5+bob]:[17,-7+bob,-6.6-Math.abs(bob)];
  const m=mul(base,mul(at(o),g.kind==="knife"?mul(turn(.75),tip(-.8)):g.kind==="nade"?mul(turn(.3),tip(-.1)):g.kind==="bomb"?tip(.5):mul(turn(g.kind==="pistol"?.11:.09),tip(-kick*(g.kind==="pistol"?.16:.05))))),L=V.ct?LOOK.ct:LOOK.t;
+ const ak=g.kind==="pistol"?"__arms_pistol":"__arms_rifle";
+ if(!gunReal.has(ak))loadRealGun(ak);
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.m,false,camera(S.eye,S.yaw,S.pitch,54,S.asp,.5,400));
  part(gunBuf(g),m);
+ if(gunReal.has(ak))part(B[ak],base);
+ else {
  const cuff=h=>part(B.ball,mul(m,at(h,[1.45,1.15,1.35])),L.glove);
  const fingers=(h,along)=>{for(let i=0;i<4;i++){const o=along==="x"?[h[0]+.45+(i-1.5)*.25,h[1]-.05,h[2]-.5]:[h[0]+.7,h[1]+.15,h[2]-.05-i*.42];part(B.ball,mul(m,at(o,along==="x"?[.22,.72,.34]:[.72,.36,.28])),L.glove);}part(B.ball,mul(m,at([h[0]+.25,h[1]-.52,h[2]+.5],[.55,.4,.75])),L.glove);};
  const hand=(h,from,along)=>{bone(m,from,h,1.35,L.cloth);cuff(h);const ga=g.kind==="rifle"||g.kind==="pistol";if(ga)fingers(h,along);};
  const own=(h,from,along)=>{const p=sub(add(add(S.eye,f,from[0]),add(l.map(v=>v*from[1]),u,from[2])),[m[12],m[13],m[14]]);hand(h,[0,1,2].map(i=>dot(p,[m[i*4],m[i*4+1],m[i*4+2]])),along);};
  if(g.kind==="knife"||g.kind==="nade")own(g.kind==="nade"?[-.5,-.2,-.6]:[-.6,0,0],[4,-10,-15],"z");else if(g.kind==="bomb"){own([0,-3.6,0],[4,-12,-15],"z");own([0,3.6,0],[4,12,-15],"z");}else hand([-.9,0,-1.9],[-15,-5,-10],"z");if(g.kind==="rifle")hand([g.fore,.4,-.2],[-6,11,-13],"x");else if(g.kind==="pistol")hand([-.4,1.1,-2.4],[-14,10,-11],"x");
+ }
  if(V.shot>=0&&V.shot<=3&&(g.kind==="rifle"||g.kind==="pistol"))flash(m,g,3.4);}
 // S: {eye,yaw,pitch,fov,mesh,people,smokes,view}
 function draw(S){lastS=S;const [vx,vy,vw,vh]=S.box||[0,0,c.width,c.height];S.asp=vw/vh;now=null;tint=[0,0,0,0];alpha=1;gl.viewport(vx,vy,vw,vh);gl.enable(gl.SCISSOR_TEST);gl.scissor(vx,vy,vw,vh);gl.clearColor(.62,.74,.88,1);gl.clearStencil(0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
@@ -148,7 +166,7 @@ function draw(S){lastS=S;const [vx,vy,vw,vh]=S.box||[0,0,c.width,c.height];S.asp
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.depthMask(false);gl.depthFunc(gl.GREATER);
  tint=[.95,.05,.18,1];alpha=.72;for(const P of S.people)if(P.enemy)person(P,true);
  gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);alpha=1;
- for(const P of S.people){tint=P.enemy?[.10,.85,.35,.42]:[0,0,0,0];person(P);}tint=[0,0,0,0];
+ for(const P of S.people){tint=P.enemy?[.98,.08,.12,.62]:[0,0,0,0];person(P);}tint=[0,0,0,0];
  gl.enable(gl.BLEND);gl.depthMask(false);alpha=.6;for(const s of S.smokes||[])part(B.ball,at([s[0],s[1],s[2]+50],[140,140,90]),[.86,.87,.88]);alpha=1;gl.depthMask(true);gl.disable(gl.BLEND);
  if(S.view)myGun(S);}
 return {init,load,upload,draw};})();

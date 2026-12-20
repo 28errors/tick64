@@ -6,7 +6,7 @@ it looks for four things: **aim** that snaps or corrects like a machine, **hidde
 
 **built from 795 real matches and 1,309 known cheaters.** 735 million moments is what that comes to, or 3,190 hours of player time.
 
-the 3D guns and maps are real CS2 files, simplified and packed small. each map is under 1 MB and each gun under 600 KB. CS2 assets belong to Valve.
+the 3D guns, first-person hands, CT and T player models and maps are real CS2 files, simplified and packed small. each map is under 1 MB and each gun under 600 KB. CS2 assets belong to Valve.
 
 ## help me check it
 

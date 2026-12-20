@@ -1,4 +1,5 @@
 import { $, on, points, clips, cur, init, open, clear, show, stop, getMap, readClips, keys } from "../play/player.js";
+import { saveGif } from "./share.js";
 
 const MAPS = { de_dust2: "Dust 2", cs_office: "Office", cs_italy: "Italy" }, mapName = m => MAPS[m] || m.replace(/^\w+?_/, "").replace(/^./, c => c.toUpperCase());
 const GUNS = { ak47: "AK-47", m4a1: "M4A4", "m4a1 silencer": "M4A1-S", awp: "AWP", ssg08: "SSG 08", deagle: "Desert Eagle", revolver: "R8 Revolver", "usp silencer": "USP-S", hkp2000: "P2000", glock: "Glock-18", p250: "P250", tec9: "Tec-9",
@@ -36,8 +37,8 @@ async function load(folder, scroll) {
 async function player(k, go) {
   const p = who = rep.players[k], mine = ++token;
   [...$("players").children].forEach((b, q) => b.setAttribute("aria-pressed", String(q === k)));
-  $("why").innerHTML = `<h3>Why ${esc(p.name)} ${p.level ? "got flagged" : "looks normal"}</h3>`
-    + CHECKS.map(([n, what], i) => { const v = p.votes[i]; return `<p class="${v >= 20 ? "bad" : ""}" title="${what}"><span>${n}</span><b>${v == null ? "Skipped" : points(v)}</b></p>`; }).join("") + "<small>Scores go to 100. We flag from 50.</small>";
+  $("why").innerHTML = `<h3>Why ${esc(p.name)} ${p.level ? "was flagged" : "looks fine"}</h3>`
+    + CHECKS.map(([n, what], i) => { const v = p.votes[i]; return `<p class="${v >= 20 ? "bad" : ""}" title="${what}"><span>${n}</span><b>${v == null ? "Skipped" : points(v)}</b></p>`; }).join("") + "<small>Score out of 100. 50 and up gets flagged.</small>";
   // clips first, rarest at the top, then the kills with nothing to watch
   items = [...p.moments.map(m => ({ ...m, kill: true })), ...p.walls].sort((a, b) => (a.clip ?? 1e3) - (b.clip ?? 1e3) || a.round - b.round);
   const odd = p.moments.filter(m => m.odd).length;
@@ -51,14 +52,15 @@ async function player(k, go) {
   }).join("");
   [...$("kills").children].forEach((b, i) => { if (items[i].clip != null) b.onclick = () => show(items[i].clip, true); });
   clear();
+  $("gif").hidden = true;
   const wait = t => { $("wait").textContent = t; $("wait").hidden = !t; };
-  $("bigplay").hidden = $("see").hidden = $("count").hidden = true; $("caption").textContent = " ";
+  $("bigplay").hidden = $("see").hidden = $("count").hidden = true; $("caption").textContent = " ";
   if (!p.clips) return wait(rep.mesh ? "There's nothing to watch for this player" : "We don't have a 3D model of this map, so there are no clips");
   wait("Loading the moments");
   try {
     const [c, m] = await Promise.all([readClips(`${base}${p.id}.bin`), getMap(`${base}${rep.map}.bin`)]);
     if (mine !== token) return;
-    open(c, m); wait(""); show(0, go);
+    open(c, m); wait(""); show(0, go); $("gif").hidden = false;
   } catch (e) { console.error(e); if (mine === token) wait("The clips didn't load. Reload the page to try again."); }
 }
 
@@ -87,7 +89,7 @@ function state(text, pct, name) {
 function sorry(text) { state(""); $("sorry").textContent = text; $("sorry").hidden = !text; }
 async function scan(file) {
   if (!file || busy) return;
-  if (!ready) return sorry("Uploading needs the local checker running on this computer. Start it with python scripts/report_server.py, then open http://localhost:8780/report/ and upload the demo there.");
+  if (!ready) return sorry("The upload needs the checker running on this computer. Start it with python scripts/report_server.py, then open http://localhost:8780/report/ and try again.");
   if (!/\.dem(\.(gz|bz2|zst))?$/i.test(file.name)) return sorry("That isn't a match recording. It should end in .dem, .dem.gz, .dem.bz2 or .dem.zst.");
   sorry(""); state("Copying the file", 2, file.name);
   try {
@@ -115,6 +117,7 @@ async function follow(id, name) {
   state(""); history.replaceState(null, "", "#" + id);
 }
 $("file").onchange = e => { scan(e.target.files[0]); e.target.value = ""; };
+$("gif").onclick = () => saveGif({ rep, who, items, mapName, gunName: g => GUNS[g] || g || "kill", scoreOf: total, momentScore: m => points(m.rare), checks: CHECKS, checkScore: points });
 let depth = 0;
 addEventListener("dragenter", e => { e.preventDefault(); depth++; if (ready) document.body.classList.add("over"); });
 addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; document.body.classList.remove("over"); } });

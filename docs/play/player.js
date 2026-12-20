@@ -38,6 +38,8 @@ export function init() {
 }
 export function open(c, m) { clips = c; mesh = m; }
 export function clear() { stop(); cur = null; mesh = null; clips = []; }
+export function frameAt(t) { if (!cur) return; stop(); time = Math.max(0, Math.min(cur.end, t)); draw(); }
+export const clipSpan = () => cur ? cur.end * STEP / TICK : 0;
 
 // ---------- one clip
 export function show(i, go) {

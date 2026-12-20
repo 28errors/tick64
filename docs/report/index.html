@@ -33,15 +33,15 @@
 <header>
   <a class="brand" id="home" href="../play/#home">tick64</a>
   <p class="news">drop a demo</p>
-  <nav aria-label="Pages"><a href="../play/#home">Home</a><a href="../play/">Vote on players</a><a href="../report/" aria-current="page">Upload a demo</a></nav>
+  <nav aria-label="Pages"><a href="../play/#home">Home</a><a href="../play/">Watch clips</a><a href="../report/" aria-current="page">Upload a demo</a></nav>
 </header>
 
 <main>
   <section class="hero" id="hero">
     <div>
-      <h1>CS2 replay cheat checker</h1>
-      <p id="what">Upload a CS2 demo. Every player gets a suspicion score, and you can watch the clips that look wrong.</p>
-      <p class="data">Built on 735 million moments from 795 real matches and 1,309 labeled cheaters.</p>
+      <h1>Check a CS2 demo for cheats</h1>
+      <p id="what">Drop in a match file. We'll look at every player, then show you the clips that seem off. You decide what they mean.</p>
+      <p class="data">Built from 795 real matches and 1,309 known cheaters.</p>
     </div>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".dem,.gz,.bz2,.zst">
@@ -59,7 +59,7 @@
     </div>
     <div class="watch">
       <div class="who">
-        <h3>Suspicion score</h3>
+        <h3>Score</h3>
         <div class="players" id="players" role="group" aria-label="Players, most suspicious first"></div>
         <div class="why" id="why"></div>
       </div>
@@ -85,7 +85,8 @@
     <div class="scrub"><div class="mark" id="mark"></div><input id="time" type="range" min="0" max="1" step="any" value="0" aria-label="Time in the clip"></div>
     <button class="txt" id="speed" aria-label="Playback speed">1x</button>
     <div class="switch" role="group" aria-label="View"><button id="v3" aria-pressed="true">3D</button><button id="v2" aria-pressed="false">2D</button></div>
-  </div>
+    <button class="txt" id="gif" aria-label="Save this clip as a GIF with the whole report around it" hidden>Save GIF</button>
+    </div>
         <p class="caption" id="caption" aria-live="polite">&nbsp;</p>
       </div>
       <div class="side">
@@ -110,6 +111,7 @@
 
 <script src="../play/cs_models.js"></script>
 <script src="../play/view3d.js"></script>
+<script src="../play/gif.js"></script>
 <script src="report.js" type="module"></script>
 </body>
 </html>

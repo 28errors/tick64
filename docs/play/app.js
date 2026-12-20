@@ -124,7 +124,7 @@ const YOU = { x: "You voted <b>cheating</b> on", c: "You voted <b>clean</b> on",
 const KNOWN = {
   unknown: "",
   cheater: "This player is a <b class=\"r\">labeled cheater</b>.",
-  clean: "This player is <b class=\"g\">labeled clean</b>, so either our detector or the label is wrong.",
+  clean: "This player is <b class=\"g\">labeled clean</b>, so either the checker or the person who labeled them is wrong.",
   control: "This player is <b class=\"g\">labeled clean</b>.",
 };
 const SIGN = ["aim", "aiming at hidden enemies", "movement and reactions", "accuracy and timing"];

@@ -1,14 +1,14 @@
 # tick64
 
-tick64 is a replay cheat checker for CS2. drop a match file in and it reads every player's yaw, pitch and shots, where every enemy is, and whether they're actually visible (vischeck), 64 times a second. then it shows you who looks like they're cheating and the kills that gave them away.
+tick64 is a cheat checker for CS2 demos. drop in a match file and it reads every player's aim, shots, movement, and what their team could know, 64 times a second. then it shows you who looks like they're cheating and the clips that give them away. a person decides what to do with that. it never bans anyone.
 
-**built from 735 million moments. 795 real matches. 1,309 known cheaters. 290,943 times an enemy came into view.** that's what it's built on. (a moment is one player at one tick, 3,190 hours of them.)
+**built from 795 real matches and 1,309 known cheaters.** 735 million moments is what that comes to, or 3,190 hours of player time.
 
 ## help me check it
 
-i ran it on 4,629 unlabeled players from 463 cs2 matches, and it flagged 36. I need feedback on if those 36 really cheat, so i made a page where you watch their clips in 3D and vote. (it's pretty fun i wont lie)
+i checked 4,629 players from 463 cs2 matches and 36 looked off. i need help telling if they really cheat, so i made a page where you watch their clips in 3D and say what you think. (it's pretty fun i won't lie)
 
-it's at **[28errors.github.io/tick64](https://28errors.github.io/tick64/)**. you get 9 randomized players at a time and can stop whenever.
+it's at **[28errors.github.io/tick64](https://28errors.github.io/tick64/)**. you get 9 players at a time and can stop whenever.
 
 ![voting on a player](docs/img/vote.gif)
 
@@ -52,7 +52,7 @@ every player gets a suspicion score from 0 to 100, with the kills behind it to w
 
 ![a scanned match](docs/img/scan.gif)
 
-you can click through this one at [28errors.github.io/tick64/report](https://28errors.github.io/tick64/report/).
+you can click through this one at [28errors.github.io/tick64/report](https://28errors.github.io/tick64/report/). every clip has a **Save GIF** button. it saves the whole report around that clip, with the title, scores on the left, moments on the right, and a headline saying what the check found.
 
 ## how it works
 

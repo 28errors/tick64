@@ -55,8 +55,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   g.fillStyle = bg; g.fillRect(0, 0, SW, SH);
   g.textBaseline = "alphabetic";
   // header
-  g.font = `700 21px ${FAM}`; g.fillStyle = ink; g.fillText("tick64", PAD, 35);
-  g.font = `500 12px ${FAM}`; g.fillStyle = mute; g.textAlign = "right"; g.fillText("CS2 cheat forensics scanner", SW - PAD, 35); g.textAlign = "left";
+  g.font = `700 21px ${FAM}`; g.fillStyle = ink; g.fillText("tick64 - CS2 cheat forensics scanner", PAD, 35);
   fit(g, title, PAD, 76, SW - 2 * PAD, 25, 600, ink);
   const flagLine = `${flag.length} flagged`;
   g.font = `500 13.5px ${FAM}`; g.fillStyle = mute;

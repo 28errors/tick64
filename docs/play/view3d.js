@@ -50,7 +50,7 @@ else{vec3 V=normalize(eye-w);vec3 bq=texOn>.5?texture2D(tex,vUv).rgb:q;vec3 nrm=
 const {SHAPES,LOOK,gun}=CSModels,R=Math.PI/180;
 // Real CS2 models, baked to vertex colours and gzip-packed. Loaded for any gun shown; falls back to the built-in model.
 const HERE=new URL("data/guns/",document.currentScript.src);
-const SLUG={"AK-47":"ak47","M4A4":"m4a4","M4A1-S":"m4a1s","AWP":"awp","SSG 08":"ssg08","SCAR-20":"scar20","G3SG1":"g3sg1","AUG":"aug","Galil AR":"galilar","MP9":"mp9","MAC-10":"mac10","MP7":"mp7","PP-Bizon":"bizon","P90":"p90","Nova":"nova","Sawed-Off":"sawedoff","Negev":"negev","Desert Eagle":"deagle","Glock-18":"glock18","USP-S":"usp_silencer","P2000":"hkp2000","Five-SeveN":"fiveseven","P250":"p250","CZ75-Auto":"cz75a","Dual Berettas":"elite","Tec-9":"tec9","R8 Revolver":"revolver","Zeus x27":"taser","knife":"knife","grenade":"hegrenade","smoke":"smokegrenade","flash":"flashbang","fire":"molotov","firecan":"incendiary","bomb":"c4","__arms_rifle":"arms_rifle_tex","__arms_pistol":"arms_pistol_tex","__human_ct":"human_ct","__human_t":"human_t"};
+const SLUG={"AK-47":"ak47","M4A4":"m4a4","M4A1-S":"m4a1s","AWP":"awp","SSG 08":"ssg08","SCAR-20":"scar20","G3SG1":"g3sg1","AUG":"aug","Galil AR":"galilar","MP9":"mp9","MAC-10":"mac10","MP7":"mp7","PP-Bizon":"bizon","P90":"p90","Nova":"nova","Sawed-Off":"sawedoff","Negev":"negev","Desert Eagle":"deagle","Glock-18":"glock18","USP-S":"usp_silencer","P2000":"hkp2000","Five-SeveN":"fiveseven","P250":"p250","CZ75-Auto":"cz75a","Dual Berettas":"elite","Tec-9":"tec9","R8 Revolver":"revolver","Zeus x27":"taser","knife":"knife","grenade":"hegrenade","smoke":"smokegrenade","flash":"flashbang","fire":"molotov","firecan":"incendiary","bomb":"c4","__human_ct":"human_ct","__human_t":"human_t","__elite_r":"elite_r","__elite_l":"elite_l"};
 const gunReal=new Set(),gunTry=new Set();let lastS=null;
 let gl,c,U={},B={},maps={},now=null;
 const buf=a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return {b,n:a.length/6};};
@@ -104,14 +104,14 @@ function loadRealGun(key){const slug=SLUG[key];if(!slug||gunReal.has(key)||gunTr
   }
   gunReal.add(key);if(lastS)draw(lastS);
  }).catch(e=>console.warn("real gun",key,e.message));}
-const armReal=new Set(),armTry=new Set(),ATLAS={t:null,try:0};
+const armReal=new Set(),armTry=new Set(),ARMS={},ATLAS={t:null,try:0};
 function loadAtlas(){if(ATLAS.t||ATLAS.try)return;ATLAS.try=1;const img=new Image();img.onload=()=>{const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);ATLAS.t=tx;if(lastS)draw(lastS);};img.onerror=()=>console.warn("arms atlas failed");img.src=new URL("arms_tex.jpg",HERE).href;}
 function loadArm(key){const slug=SLUG[key];if(!slug||armReal.has(key)||armTry.has(key))return;armTry.add(key);
- fetch(new URL(slug+".bin",HERE)).then(r=>{if(!r.ok)throw Error(r.status);return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}).then(ab=>{
-  const dv=new DataView(ab),nv=dv.getUint32(0,true),nt=dv.getUint32(4,true);let o=8;
+ fetch(new URL("arms_"+slug+".bin",HERE)).then(r=>{if(!r.ok)throw Error(r.status);return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}).then(ab=>{
+  const dv=new DataView(ab),nv=dv.getUint32(0,true),nt=dv.getUint32(4,true),r=[dv.getFloat32(8,true),dv.getFloat32(12,true),dv.getFloat32(16,true)],l=[dv.getFloat32(20,true),dv.getFloat32(24,true),dv.getFloat32(28,true)];let o=32;
   const q=new Int16Array(ab,o,nv*3);o+=nv*6;const uv=new Uint16Array(ab,o,nv*2);o+=nv*4;const ix=new Uint32Array(ab.slice(o,o+nt*12));o+=nt*12;const nn=new Int8Array(ab,o,nv*3);
   const out=new Float32Array(nt*3*8);for(let i=0,k=0;i<nt*3;i++){const v=ix[i];out[k++]=q[v*3]/100;out[k++]=q[v*3+1]/100;out[k++]=q[v*3+2]/100;out[k++]=uv[v*2]/65535;out[k++]=uv[v*2+1]/65535;out[k++]=nn[v*3]/127;out[k++]=nn[v*3+1]/127;out[k++]=nn[v*3+2]/127;}
-  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,out,gl.STATIC_DRAW);B[key]={b,n:nt*3,tex:true};armReal.add(key);if(lastS)draw(lastS);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,out,gl.STATIC_DRAW);ARMS[key]={b,n:nt*3,tex:true,r,l};armReal.add(key);if(lastS)draw(lastS);
  }).catch(e=>console.warn("real arm",key,e.message));}
 const gunBuf=g=>{if(!gunReal.has(g.key))loadRealGun(g.key);return B[g.key]||(B[g.key]=buf(g.make().get()));};
 function flash(m,g,size){const k=tint,a=gl.isEnabled(gl.DEPTH_TEST);tint=[0,0,0,0];gl.uniform1f(U.map,-1);part(B.star,mul(m,at(g.muzzle,[size,size,size])),[1,1,1]);gl.uniform1f(U.map,0);tint=k;}
@@ -151,18 +151,20 @@ function person(P,ghost){const dead=P.fall>=0,q=dead?Math.min(1,P.fall/.95):0,ov
  for(const [s,h] of [[-1,rh],[1,lh]]){const a=[.4,s*8.6,18],e=joint(a,h,12,11.5,[-.3,s*.6,-1]);part(B.ball,mul(lean,at(a,[3.5,3.5,3.4])),L.cloth);bone(lean,a,e,3,L.cloth);bone(lean,e,h,2.5,L.cloth);part(B.ball,mul(lean,at(h,[1.9,1.7,1.9])),L.glove);
   if(s>0)part(B.ball,mul(lean,at(add(a,sub(e,a),.5),[3.4,3.4,1.5])),L.band);}
  if(!ghost&&P.shot>=0&&P.shot<=3&&(g.kind==="rifle"||g.kind==="pistol"))flash(gm,g,5);}
-const GREST={rifle:{x:[0.99998,0.00497,-0.0027],y:[-0.00487,0.99942,0.03385],z:[0.00287,-0.03383,0.99942],o:[17.168,-5.267,-3.382]},pistol:{x:[0.99994,0.0001,-0.01124],y:[-0.0001,1.0,-0.00013],z:[0.01124,0.00013,0.99994],o:[17.728,-2.805,-3.051]}};
+const DUAL={r:mat([0.9948,0.0908,0.0471],[-0.0891,0.9953,-0.0366],[-0.0502,0.0322,0.9982],[17.157,-3.709,-3.209]),l:mat([0.9954,-0.0891,0.0344],[0.0854,0.9917,0.0964],[-0.0427,-0.0931,0.9947],[16.882,3.806,-3.144])};
+function gunRest(kind,r,l){const u=kind==="pistol"?unit(sub([60,0,0],r)):unit(sub(l,r)),z=unit(sub([0,0,1],u.map(v=>v*u[2]))),y=cross(z,u);return {r,G:mat(u,y,cross(u,y),r)};}
 function myGun(S){ // the gun in the player's own hands
  const V=S.view,g=gun(V.gun),{f,r,u}=axes(S.yaw,S.pitch),kick=V.shot>=0&&V.shot<12?1-V.shot/12:0,bob=V.go?Math.sin(V.step||0)*.25*V.go:0,l=r.map(v=>-v);
- const base=mat(f,l,u,S.eye),realArm=g.kind==="rifle"||g.kind==="pistol";
- let o,m;
- if(realArm){const W=GREST[g.kind],dx=g.kind==="pistol"?-kick*2:-kick*2.2,dz=g.kind==="pistol"?kick*.6-Math.abs(bob):kick*.3-Math.abs(bob),D=mul(at([dx,bob,dz]),tip(-kick*(g.kind==="pistol"?.16:.05)));m=mul(base,mul(D,mat(W.x,W.y,W.z,W.o)));}
- else{o=g.kind==="bomb"?[17,0,-8.5+bob]:[17,-7+bob,-6.6-Math.abs(bob)];m=mul(base,mul(at(o),g.kind==="knife"?mul(turn(.75),tip(-.8)):g.kind==="nade"?mul(turn(.3),tip(-.1)):tip(.5)));}
- const L=V.ct?LOOK.ct:LOOK.t,ak=g.kind==="pistol"?"__arms_pistol":"__arms_rifle";
- if(realArm&&!armReal.has(ak))loadArm(ak);if(realArm)loadAtlas();
+ const base=mat(f,l,u,S.eye),realArm=g.kind==="rifle"||g.kind==="pistol",dual=g.key==="Dual Berettas";
+ if(realArm&&!armReal.has(g.key))loadArm(g.key);if(realArm)loadAtlas();if(dual){if(!gunReal.has("__elite_r"))loadRealGun("__elite_r");if(!gunReal.has("__elite_l"))loadRealGun("__elite_l");}
+ let m,armM,mL;
+ if(realArm){const A=ARMS[g.key],P=gunRest(g.kind,A?A.r:g.kind==="pistol"?[14.3,-4.3,-5.2]:[13.5,-5.5,-7.3],A?A.l:g.kind==="pistol"?[16,-2.5,-5.3]:[24,-4.5,-5.8]),G0=dual?DUAL.r:P.G,piv=dual?[(DUAL.r[12]+DUAL.l[12])/2,(DUAL.r[13]+DUAL.l[13])/2,(DUAL.r[14]+DUAL.l[14])/2]:P.r,dx=g.kind==="pistol"?-kick*2:-kick*2.2,dz=g.kind==="pistol"?kick*.6-Math.abs(bob):kick*.3-Math.abs(bob),pr=at(piv),D=mul(at([dx,bob,dz]),mul(pr,mul(tip(-kick*(g.kind==="pistol"?.16:.05)),at(piv.map(v=>-v)))));armM=mul(base,D);m=mul(armM,G0);mL=dual?mul(armM,DUAL.l):null;}
+ else{m=mul(base,mul(at(g.kind==="bomb"?[17,0,-8.5+bob]:[17,-7+bob,-6.6-Math.abs(bob)]),g.kind==="knife"?mul(turn(.75),tip(-.8)):g.kind==="nade"?mul(turn(.3),tip(-.1)):tip(.5)));armM=base;}
+ const L=V.ct?LOOK.ct:LOOK.t;
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.m,false,camera(S.eye,S.yaw,S.pitch,54,S.asp,.5,400));
- part(gunBuf(g),m);
- if(realArm&&armReal.has(ak)&&ATLAS.t)partTex(B[ak],m,ATLAS.t);
+ if(dual){if(gunReal.has("__elite_r"))part(B["__elite_r"],m);if(gunReal.has("__elite_l"))part(B["__elite_l"],mL);}
+ else part(gunBuf(g),m);
+ if(realArm&&ARMS[g.key]&&ATLAS.t)partTex(ARMS[g.key],armM,ATLAS.t);
  else {
  const cuff=h=>part(B.ball,mul(m,at(h,[1.45,1.15,1.35])),L.glove);
  const fingers=(h,along)=>{for(let i=0;i<4;i++){const o=along==="x"?[h[0]+.45+(i-1.5)*.25,h[1]-.05,h[2]-.5]:[h[0]+.7,h[1]+.15,h[2]-.05-i*.42];part(B.ball,mul(m,at(o,along==="x"?[.22,.72,.34]:[.72,.36,.28])),L.glove);}part(B.ball,mul(m,at([h[0]+.25,h[1]-.52,h[2]+.5],[.55,.4,.75])),L.glove);};

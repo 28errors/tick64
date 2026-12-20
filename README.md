@@ -6,6 +6,8 @@ it looks for four things: **aim** that snaps or corrects like a machine, **hidde
 
 **built from 795 real matches and 1,309 known cheaters.** 735 million moments is what that comes to, or 3,190 hours of player time.
 
+the 3D guns and maps are real CS2 files, simplified and packed small. each map is under 1 MB and each gun under 600 KB. CS2 assets belong to Valve.
+
 ## help me check it
 
 i checked 4,629 players from 463 cs2 matches and 36 looked off. i need help telling if they really cheat, so i made a page where you watch their clips in 3D and say what you think. (it's pretty fun i won't lie)

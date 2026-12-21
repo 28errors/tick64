@@ -64,12 +64,19 @@
 dialog ol{padding-left:22px;margin:12px 0}
 code{font:700 15px ui-monospace,monospace;background:var(--line);border-radius:2px;padding:3px 7px;overflow-wrap:anywhere}
 
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 40px;border-top:1px solid var(--line);padding:26px 0 10px}
+.about h2{font-size:20px;font-weight:600;line-height:1.25;margin:0 0 10px}
+.about p{font-size:16px;line-height:1.5;margin:0 0 12px}
+.about ul{margin:0 0 14px;padding-left:20px;display:grid;gap:7px}
+.about li{font-size:15.5px;line-height:1.45}
+.about li::marker{color:var(--mute)}
+
 @media(min-width:941px) and (max-width:1180px){
  .watch{grid-template-columns:190px minmax(0,1fr)}
  .side{grid-column:1/-1}
 }
 @media(max-width:940px){
- .hero,.watch{grid-template-columns:minmax(0,1fr)}
+ .hero,.watch,.about{grid-template-columns:minmax(0,1fr)}
  .hero{padding:20px 0 30px}
  .players{grid-template-columns:1fr 1fr;gap:0 12px}
  .players button{min-height:40px}

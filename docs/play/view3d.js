@@ -2,7 +2,7 @@
 // from cs_models.js. The enemy is drawn twice: as they are where nothing is in the way (green when in view, red when not),
 // and as a flat red ghost where something is.
 const View3D=(()=>{
-const VS=`attribute vec3 p;attribute vec3 k;attribute vec3 nr;attribute vec2 uv;uniform mat4 m,o;varying vec3 w,q,wn;varying vec2 vUv;void main(){vec4 a=o*vec4(p,1.);w=a.xyz;q=k;wn=(o*vec4(nr,0.)).xyz;vUv=uv;gl_Position=m*a;}`;
+const VS=`attribute vec3 p;attribute vec3 k;attribute vec3 nr;attribute vec2 uv;uniform mat4 m,o;uniform float walk,wamp;varying vec3 w,q,wn;varying vec2 vUv;void main(){vec3 vp=p;if(wamp>0.){float side=step(0.,vp.y)*3.14159;float sw=sin(walk+side);float t1=clamp((37.-vp.z)/19.,0.,1.),t2=clamp((19.-vp.z)/19.,0.,1.);float a=sw*wamp*.38*t1,c=cos(a),s=sin(a),dx=vp.x,dz=vp.z-37.;vp.x=dx*c+dz*s;vp.z=37.-dx*s+c*dz;float k=-min(0.,sw)*wamp*.55*t2,kc=cos(k),ks=sin(k),kx=-18.*s,kz=37.-18.*c,ex=vp.x-kx,ez=vp.z-kz;vp.x=kx+ex*kc+ez*ks;vp.z=kz-ex*ks+kc*ez;}vec4 a=o*vec4(vp,1.);w=a.xyz;q=k;wn=(o*vec4(nr,0.)).xyz;vUv=uv;gl_Position=m*a;}`;
 const FS=`#extension GL_OES_standard_derivatives:enable
 precision highp float;uniform vec4 c,tint;uniform vec3 eye;uniform float map,sm,texOn;uniform sampler2D tex;varying vec3 w,q,wn;varying vec2 vUv;
 float h21(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
@@ -57,7 +57,7 @@ const buf=a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.buff
 function init(canvas){c=canvas;gl=c.getContext("webgl",{antialias:true,stencil:true,preserveDrawingBuffer:true});if(!gl)return false;
  gl.getExtension("OES_standard_derivatives");gl.getExtension("OES_element_index_uint");
  const pr=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(h);gl.attachShader(pr,h);}
- gl.bindAttribLocation(pr,0,"p");gl.bindAttribLocation(pr,1,"k");gl.bindAttribLocation(pr,2,"nr");gl.bindAttribLocation(pr,3,"uv");gl.linkProgram(pr);gl.useProgram(pr);for(const n of ["m","o","c","tint","eye","map","sm","tex","texOn"])U[n]=gl.getUniformLocation(pr,n);
+ gl.bindAttribLocation(pr,0,"p");gl.bindAttribLocation(pr,1,"k");gl.bindAttribLocation(pr,2,"nr");gl.bindAttribLocation(pr,3,"uv");gl.linkProgram(pr);gl.useProgram(pr);for(const n of ["m","o","c","tint","eye","map","sm","tex","texOn","walk","wamp"])U[n]=gl.getUniformLocation(pr,n);gl.uniform1f(U.walk,0);gl.uniform1f(U.wamp,0);
  gl.enableVertexAttribArray(0);gl.disableVertexAttribArray(2);gl.vertexAttrib3f(2,0,0,1);gl.disableVertexAttribArray(3);gl.vertexAttrib2f(3,0,0);gl.uniform1f(U.texOn,0);for(const k in SHAPES)B[k]=buf(SHAPES[k]);return true;}
 function vnormals(v,t){const n=new Float32Array(v.length);for(let i=0;i<t.length;i+=3){const a=t[i]*3,b=t[i+1]*3,c=t[i+2]*3;const ux=v[b]-v[a],uy=v[b+1]-v[a+1],uz=v[b+2]-v[a+2],wx=v[c]-v[a],wy=v[c+1]-v[a+1],wz=v[c+2]-v[a+2];const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;for(const j of [a,b,c]){n[j]+=nx;n[j+1]+=ny;n[j+2]+=nz;}}for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2]);if(l>1e-9){n[i]/=l;n[i+1]/=l;n[i+2]/=l;}else{n[i]=0;n[i+1]=0;n[i+2]=1;}}return n;}
 function upload(v,t){const b=gl.createBuffer(),i=gl.createBuffer(),nb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,t,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.bufferData(gl.ARRAY_BUFFER,vnormals(v,t),gl.STATIC_DRAW);now=null;return {v:b,i:i,nb:nb,n:t.length};}
@@ -119,14 +119,16 @@ function flash(m,g,size,mz){const k=tint,a=gl.isEnabled(gl.DEPTH_TEST);tint=[0,0
 // P.fall: seconds since they died, P.away: the way they go down. Knees first, then over, and they stay there
 const lay=a=>mul(turn(Math.PI/2),mul(tip(a),turn(-Math.PI/2)));
 function person(P,ghost){const dead=P.fall>=0,q=dead?Math.min(1,P.fall/.95):0,over=q*q*(3-2*q),sink=Math.sin(Math.PI*Math.min(1,q*1.1))*.75;
- const L=P.ct?LOOK.ct:LOOK.t,d=dead?Math.max((P.duck||0)*(1-over),sink):P.duck||0,feet=at([P.x,P.y,P.z+5*over]),m=dead?mul(feet,mul(turn(P.away),mul(tip(over*1.5),turn(P.yaw*R-P.away)))):mul(feet,turn(P.yaw*R)),g=gun(P.gun),pit=Math.max(-60,Math.min(60,P.pitch||0))*R;
+ const L=P.ct?LOOK.ct:LOOK.t,d=dead?Math.max((P.duck||0)*(1-over),sink):P.duck||0,mv=P.move||[0,0],C=Math.cos(P.yaw*R),S=Math.sin(P.yaw*R),fx=mv[0]*C+mv[1]*S,fy=-mv[0]*S+mv[1]*C,go=Math.min(1,Math.hypot(fx,fy)),bob=dead?0:Math.abs(Math.sin(P.step||0))*.7*go,feet=at([P.x,P.y,P.z+5*over+bob]),m=dead?mul(feet,mul(turn(P.away),mul(tip(over*1.5),turn(P.yaw*R-P.away)))):mul(feet,turn(P.yaw*R)),g=gun(P.gun),pit=Math.max(-60,Math.min(60,P.pitch||0))*R;
  const hk=P.ct?"__human_ct":"__human_t";if(!gunReal.has(hk))loadRealGun(hk);
  if(gunReal.has(hk)){
+  gl.uniform1f(U.walk,P.step||0);gl.uniform1f(U.wamp,dead?0:go);
   part(B[hk],m);
+  gl.uniform1f(U.wamp,0);
   if(!ghost&&!dead)part(gunBuf(g),mul(m,at([13,-2.5,49-14*d])));
   return;
  }
- const hip=37-17*d,C=Math.cos(P.yaw*R),S=Math.sin(P.yaw*R),mv=P.move||[0,0],fx=mv[0]*C+mv[1]*S,fy=-mv[0]*S+mv[1]*C,go=Math.min(1,Math.hypot(fx,fy));
+ const hip=37-17*d;
  // legs: a step along the way they're moving, knees forward
  for(const s of [1,-1]){const ph=(P.step||0)+(s>0?0:Math.PI),k=Math.sin(ph)*15*go,up=Math.max(0,Math.cos(ph))*7*go,u=go>.05?[fx/go,fy/go]:[0,0];
   const foot=[(s>0?4:-4)*(1-go)+d*(s>0?7:-9)*(1-go*.6)+k*u[0],s*(5.5+2*d)+k*u[1],3.5+up],h=[0,s*4.2,hip],knee=joint(h,foot,18.5-d*1.5,18-d*1.5,[1,s*.18,0]);

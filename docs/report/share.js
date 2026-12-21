@@ -2,7 +2,7 @@
 // headline, player scores, the 3D clip, and the moments list.
 import { $, cur, clips, frameAt, clipSpan, show, stop, STEP, TICK } from "../play/player.js";
 
-const SW = 1080, SH = 620, PAD = 22, FPS = 8, MAX_FRAMES = 32;
+const SW = 1080, SH = 620, PAD = 22, FPS = 20, MAX_FRAMES = 84;   // sampled at 20 fps like the 32 fps replay, not 8 fps
 const FAM = "'Atkinson Hyperlegible Next',system-ui,sans-serif";
 const C = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s ?? "");
@@ -154,10 +154,11 @@ export async function saveGif({ rep, who, items, mapName, gunName, scoreOf, mome
     const start = dur > 5.2 ? Math.max(0, Math.min(dur - 3.6, killSec - 1.8)) : 0;
     const span = Math.min(dur - start, dur > 5.2 ? 4 : dur);
     const n = Math.min(MAX_FRAMES, Math.max(8, Math.round(span * FPS) + 1));
-    const delay = Math.max(50, Math.round(span / Math.max(1, n - 1) * 1000));
+    const delay = Math.max(20, Math.round(span / Math.max(1, n - 1) * 1000));
     const canvas = document.createElement("canvas"); canvas.width = SW; canvas.height = SH;
     const g = canvas.getContext("2d", { willReadFrequently: true });
-    const gif = new GIF({ workers: 2, quality: 9, width: SW, height: SH, workerScript: new URL("../play/gif.worker.js", location.href).href, repeat: 0, dither: false });
+    const workers = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
+    const gif = new GIF({ workers, quality: 9, width: SW, height: SH, workerScript: new URL("../play/gif.worker.js", location.href).href, repeat: 0, dither: false });
     for (let i = 0; i < n; i++) {
       const sec = start + span * i / (n - 1);
       frameAt(sec * TICK / STEP);

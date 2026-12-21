@@ -1,5 +1,5 @@
 // The replay through the player's eyes. The map is the game's own collision mesh, people and guns are
-// from cs_models.js. The enemy is drawn twice: as they are where nothing is in the way (tinted red),
+// from cs_models.js. The enemy is drawn twice: as they are where nothing is in the way (green when in view, red when not),
 // and as a flat red ghost where something is.
 const View3D=(()=>{
 const VS=`attribute vec3 p;attribute vec3 k;attribute vec3 nr;attribute vec2 uv;uniform mat4 m,o;varying vec3 w,q,wn;varying vec2 vUv;void main(){vec4 a=o*vec4(p,1.);w=a.xyz;q=k;wn=(o*vec4(nr,0.)).xyz;vUv=uv;gl_Position=m*a;}`;
@@ -184,7 +184,7 @@ function draw(S){lastS=S;const [vx,vy,vw,vh]=S.box||[0,0,c.width,c.height];S.asp
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.depthMask(false);gl.depthFunc(gl.GREATER);
  tint=[.95,.05,.18,1];alpha=.72;for(const P of S.people)if(P.enemy)person(P,true);
  gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);alpha=1;
- for(const P of S.people){tint=P.enemy?[.98,.08,.12,.62]:[0,0,0,0];person(P);}tint=[0,0,0,0];
+ for(const P of S.people){tint=P.enemy?P.seen?[.37,.94,.64,.60]:[.98,.08,.12,.62]:[0,0,0,0];person(P);}tint=[0,0,0,0];
  gl.enable(gl.BLEND);gl.depthMask(false);alpha=.6;for(const s of S.smokes||[])part(B.ball,at([s[0],s[1],s[2]+50],[140,140,90]),[.86,.87,.88]);alpha=1;gl.depthMask(true);gl.disable(gl.BLEND);
  if(S.view)myGun(S);}
 return {init,load,upload,draw};})();

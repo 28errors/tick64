@@ -162,8 +162,9 @@ function eyes(m) {
   if (!cur.cam) return;
   const [eye, yaw, pitch] = cur.cam, steps = m.me && m.zoom && CSModels.ZOOM[m.me.gun];
   const fov = steps ? 2 * Math.atan(Math.tan(steps[Math.min(m.zoom, 2) - 1] * R / 2) * .75) / R : 73.74, scoped = !!steps && CSModels.SCOPED.has(m.me.gun);
+  const open = m.open > 0 && !m.smoke;
   View3D.draw({
-    eye, yaw, pitch, fov, mesh: mesh.gpu, people: [...m.who.filter((p, k) => p && k !== cur.me), ...m.down.filter(b => b.k !== cur.me)],
+    eye, yaw, pitch, fov, mesh: mesh.gpu, people: [...m.who.filter((p, k) => p && k !== cur.me), ...m.down.filter(b => b.k !== cur.me)].map(p => p.enemy ? { ...p, seen: open } : p),
     smokes: cur.smokes.filter(s => s[2] <= m.t && m.t <= s[3]).map(s => [s[0], s[1], eye[2] - 64]),
     view: m.me && !scoped ? { gun: m.me.gun, shot: m.me.shot, ct: m.me.ct, go: Math.min(1, Math.hypot(...m.me.move)), step: m.me.step } : null,
   });
@@ -181,7 +182,7 @@ function eyes(m) {
   const e = m.foe, dx = e.x - eye[0], dy = e.y - eye[1], d = Math.hypot(dx, dy), P = -Math.atan2(e.z + 84 - 18 * e.duck - eye[2], d), Q = pitch * R;
   const A = wrap(Math.atan2(dy, dx) / R - yaw) * R, K = 360 / Math.tan(fov * R / 2), z = Math.cos(P) * Math.cos(A) * Math.cos(Q) + Math.sin(P) * Math.sin(Q);
   const x = 640 - K * Math.cos(P) * Math.sin(A) / z, y = 360 - K * (-Math.sin(P) * Math.cos(Q) + Math.cos(P) * Math.cos(A) * Math.sin(Q)) / z;
-  const col = m.open > 0 && !m.smoke ? "#5df0a2" : "#ff7d96", s = `${(d / 39.37).toFixed(0)} m`;
+  const col = open ? "#5df0a2" : "#ff7d96", s = `${(d / 39.37).toFixed(0)} m`;
   const arrow = (x, y, a) => {
     g.save(); g.translate(x, y); g.rotate(a); g.scale(big(), big()); g.beginPath(); g.moveTo(-13, -9); g.lineTo(13, -9); g.lineTo(0, 9); g.closePath();
     g.lineWidth = 6; g.lineJoin = "round"; g.strokeStyle = "rgba(0,0,0,.85)"; g.stroke(); g.fillStyle = col; g.fill(); g.restore();

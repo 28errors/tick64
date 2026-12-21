@@ -119,14 +119,14 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   const chip = $("see") && !$("see").hidden ? $("see").textContent.trim() : "";
   const count = `Clip ${cur.i + 1} of ${clips.length}`;
   const seeEl = $("see"), chipRed = !!seeEl && seeEl.classList.contains("hid");
-  const pill = (txt, x, y, right, red) => {
+  const pill = (txt, x, y, right, hot) => {
     g.font = `600 12px ${FAM}`;
     const h = 26, w = g.measureText(txt).width + 7 + 11 + 12, x0 = right ? x - w : x;
     rr(g, x0, y, w, h, 5);
-    g.fillStyle = red ? "rgba(201,48,44,.30)" : "rgba(12,12,12,.72)"; g.fill();
-    g.strokeStyle = red ? "rgba(255,128,120,.60)" : "rgba(255,255,255,.16)"; g.lineWidth = 1; g.stroke();
-    g.fillStyle = red ? red : "#cacaca"; g.beginPath(); g.arc(x0 + 12, y + h / 2, 3, 0, 7); g.fill();
-    g.fillStyle = red ? "#ffe4e1" : ink; g.fillText(txt, x0 + 22, y + h / 2 + 4.2);
+    g.fillStyle = hot ? "rgba(201,48,44,.30)" : "rgba(12,12,12,.72)"; g.fill();
+    g.strokeStyle = hot ? "rgba(255,128,120,.60)" : "rgba(255,255,255,.16)"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = hot ? red : "#cacaca"; g.beginPath(); g.arc(x0 + 12, y + h / 2, 3, 0, 7); g.fill();
+    g.fillStyle = hot ? "#ffe4e1" : ink; g.fillText(txt, x0 + 22, y + h / 2 + 4.2);
   };
   if (chip) pill(chip, stageX + 10, stageY + 10, false, chipRed);
   pill(count, stageX + stageW - 10, stageY + 10, true, false);

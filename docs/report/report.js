@@ -24,7 +24,7 @@ async function load(folder, scroll) {
   const bad = rep.players.filter(p => p.level), known = rep.players.find(p => p.known);
   $("r_tag").textContent = `${known ? "Example: " : ""}${mapName(rep.map)}, ${many(rep.rounds, "round")}, ${many(rep.players.length, "player")} checked`;
   $("r_head").innerHTML = !bad.length ? "Nobody stands out" : bad.length === 1 ? `<b>${esc(bad[0].name)}</b> was flagged as suspicious` : `${many(bad.length, "player")} were flagged as suspicious`;
-  $("r_text").textContent = known ? "" : bad.length ? "Watch their moments below before you decide. A flag isn't proof." : "Everyone's aim, movement and stats are in the range of normal players. You can still watch their strangest moments.";
+  $("r_text").textContent = known ? "" : bad.length ? "Watch their moments below before you decide. A flag is not proof." : "Everyone's aim, movement and stats are in the range of normal players. You can still watch their strangest moments.";
   $("r_text").hidden = !!known;
   $("players").innerHTML = rep.players.map(p => `<button aria-pressed="false"><span>${esc(p.name)}</span><b class="l${p.level}">${total(p)}</b></button>`).join("");
   [...$("players").children].forEach((b, k) => { b.setAttribute("aria-label", `${rep.players[k].name}, suspicion score ${total(rep.players[k])} out of 100, ${LEVEL[rep.players[k].level]}`); b.onclick = () => player(k, true); });

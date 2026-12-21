@@ -140,7 +140,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   g.strokeStyle = line; g.beginPath(); g.moveTo(0, SH - 30); g.lineTo(SW, SH - 30); g.stroke();
   g.font = `500 11px ${FAM}`; g.fillStyle = mute;
   g.fillText("tick64, CS2 cheat forensics scanner", PAD, SH - 12);
-  g.textAlign = "right"; g.fillText("A flag is a lead, not proof.  28errors.github.io/tick64", SW - PAD, SH - 12); g.textAlign = "left";
+  g.textAlign = "right"; g.fillText("A flag is not proof.  28errors.github.io/tick64", SW - PAD, SH - 12); g.textAlign = "left";
 }
 
 export async function saveGif({ rep, who, items, mapName, gunName, scoreOf, momentScore, checks, checkScore }) {

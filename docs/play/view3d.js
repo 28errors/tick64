@@ -10,7 +10,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
 void main(){vec3 fn=normalize(cross(dFdx(w),dFdy(w)));vec3 toEye=eye-w;if(dot(fn,toEye)<0.)fn=-fn;
 if(map>.5){
- vec3 sn=normalize(wn);if(dot(sn,fn)<0.)sn=-sn;vec3 n=sn;float d=length(toEye);
+ vec3 sn=fn;vec3 n=fn;float d=length(toEye);   // flat per-face normal: collision brushes are flat faces, so shading is consistent across each quad
  float fk=smoothstep(.55,.8,abs(sn.z));vec3 floorCol=vec3(0.);
  {vec2 u=w.xy/84.;vec2 id=floor(u),f=fract(u);float th=h21(id);
   float seam=smoothstep(0.,.03,f.x)*smoothstep(0.,.03,1.-f.x)*smoothstep(0.,.04,f.y)*smoothstep(0.,.04,1.-f.y);

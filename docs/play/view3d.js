@@ -10,37 +10,35 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
 void main(){vec3 fn=normalize(cross(dFdx(w),dFdy(w)));vec3 toEye=eye-w;if(dot(fn,toEye)<0.)fn=-fn;
 if(map>.5){
- vec3 sn=fn;vec3 n=fn;float d=length(toEye);   // flat per-face normal: collision brushes are flat faces, so shading is consistent across each quad
- float fk=smoothstep(.55,.8,abs(sn.z));vec3 floorCol=vec3(0.);
- {vec2 u=w.xy/84.;vec2 id=floor(u),f=fract(u);float th=h21(id);
-  float seam=smoothstep(0.,.03,f.x)*smoothstep(0.,.03,1.-f.x)*smoothstep(0.,.04,f.y)*smoothstep(0.,.04,1.-f.y);
-  float g=vn(w.xy*.045),sand=vn(w.xy*.012);
-  vec3 stone=mix(vec3(.76,.69,.56),vec3(.87,.79,.63),th);stone=mix(stone,vec3(.72,.65,.52),g*.20);
-  vec3 dune=vec3(.82,.73,.56)*(.88+.14*sand);
-  floorCol=mix(dune,stone,smoothstep(.35,.65,sand)*.55);
-  floorCol*=mix(.82,1.,seam);
-  floorCol*=1.-.08*smoothstep(.45,.5,max(abs(f.x-.5),abs(f.y-.5)));}
+ vec3 sn=fn;vec3 n=fn;float d=length(toEye);
+ float fk=smoothstep(.55,.8,abs(sn.z));
+ vec3 floorCol=vec3(0.);
+ {vec2 u=w.xy/96.;vec2 id=floor(u),f=fract(u);float th=h21(id);
+  float big=vn(w.xy*.006+11.),med=vn(w.xy*.03+3.);
+  vec3 sand=mix(vec3(.70,.58,.40),vec3(.84,.72,.50),big);
+  sand=mix(sand,vec3(.79,.67,.47),med*.5);
+  sand*=0.92+0.16*vn(w.xy*.12);
+  float seam=smoothstep(0.,.02,f.x)*smoothstep(0.,.02,1.-f.x)*smoothstep(0.,.025,f.y)*smoothstep(0.,.025,1.-f.y);
+  floorCol=mix(sand,sand*.87,seam*smoothstep(.55,.75,th));
+  floorCol*=1.-.10*smoothstep(.62,.8,vn(w.xy*.02+7.));}
  vec3 wallCol=vec3(0.);
  {vec2 wu=abs(sn.x)>abs(sn.y)?vec2(w.y,w.z):vec2(w.x,w.z);float h=w.z;
-  float plaster=vn(vec2(wu.x*.018,h*.022)+2.);
-  vec3 plasterCol=mix(vec3(.82,.75,.61),vec3(.93,.86,.72),plaster);
-  plasterCol*=mix(.94,1.,vn(vec2(wu.x*.045,h*.055)+5.));
-  float patch=vn(vec2(wu.x*.008,h*.014)+7.3);
-  vec3 brickCol=mix(vec3(.76,.64,.48),vec3(.86,.74,.56),vn(vec2(wu.x*.05,h*.16)+3.));
-  wallCol=mix(plasterCol,brickCol,smoothstep(.68,.90,patch)*.45);
-  float row=floor(h/26.);vec2 b=vec2(wu.x/52.+mod(row,2.)*.5,h/26.);vec2 bf=fract(b);
-  float aa=max(fwidth(wu.x/52.),fwidth(h/26.))*1.2;
-  float mortar=1.-smoothstep(0.,max(1.2,aa),min(min(bf.x,1.-bf.x)*52.,min(bf.y,1.-bf.y)*26.));
-  wallCol*=1.-.10*mortar;
-  wallCol*=mix(.95,1.,h21(floor(b)+3.1));
-  float streak=vn(vec2(wu.x*.028,h*.009+4.));wallCol*=mix(.86,1.,smoothstep(.25,.65,streak));
-  float band=smoothstep(0.,.10,abs(fract((h+9.)/160.)-.5));wallCol=mix(wallCol*.9,wallCol,band);}
+  vec3 base=mix(vec3(.76,.63,.45),vec3(.90,.78,.57),vn(wu*.012+9.));
+  base*=0.93+0.11*vn(wu*.05+4.);
+  float row=floor(h/22.);vec2 b=vec2(wu.x/44.+mod(row,2.)*.5,h/22.);vec2 bf=fract(b);
+  float aa=max(fwidth(wu.x/44.),fwidth(h/22.))*1.3;
+  float mortar=1.-smoothstep(0.,max(.9,aa),min(min(bf.x,1.-bf.x)*44.,min(bf.y,1.-bf.y)*22.));
+  base=mix(base,base*(.88+.16*h21(floor(b)+7.3)),.5);
+  base*=1.-.14*mortar;
+  base*=mix(.82,1.,smoothstep(.25,.6,vn(vec2(wu.x*.02+3.,h*.004))));
+  base*=mix(.74,1.,smoothstep(-90.,40.,h));
+  wallCol=base;}
  vec3 albedo=mix(wallCol,floorCol,fk);
- vec3 sun=normalize(vec3(-.35,.55,.76));float diff=max(dot(n,sun),0.);
- vec3 skyC=mix(vec3(.72,.65,.56),vec3(.84,.88,.94),.5+.5*n.z);
- vec3 amb=skyC*.88;
- vec3 lit=albedo*(amb+vec3(1.04,.96,.83)*diff*.42);
- vec3 fogC=vec3(.70,.79,.90);float fog=1.-exp(-d/6200.);
+ vec3 sun=normalize(vec3(-.42,.58,.70));float diff=max(dot(n,sun),0.);
+ vec3 fill=mix(vec3(.52,.40,.28),vec3(.50,.64,.88),.5+.5*n.z);
+ vec3 lit=albedo*(fill*.90+vec3(1.02,.94,.80)*diff*.72);
+ float fog=1.-exp(-d/5200.);
+ vec3 fogC=vec3(.76,.81,.87);
  gl_FragColor=vec4(mix(lit,fogC,fog),1.);}
 else{vec3 V=normalize(eye-w);vec3 bq=texOn>.5?texture2D(tex,vUv).rgb:q;vec3 nrm=sm>.5?normalize(wn):fn;if(sm>.5&&dot(nrm,V)<0.)nrm=-nrm;float l=map<-.5?1.:.56+.42*max(nrm.z,0.)+.20*abs(dot(nrm,normalize(vec3(.5,.7,.3))));
  vec3 L=normalize(vec3(.45,.62,.64));vec3 H=normalize(L+V);
@@ -178,7 +176,7 @@ function myGun(S){ // the gun in the player's own hands
  }
  if(V.shot>=0&&V.shot<=3&&(g.kind==="rifle"||g.kind==="pistol"))flash(m,g,3.4,MUZ[dual?"elite_r":SLUG[g.key]]);}
 // S: {eye,yaw,pitch,fov,mesh,people,smokes,view}
-function draw(S){lastS=S;const [vx,vy,vw,vh]=S.box||[0,0,c.width,c.height];S.asp=vw/vh;now=null;tint=[0,0,0,0];alpha=1;gl.viewport(vx,vy,vw,vh);gl.enable(gl.SCISSOR_TEST);gl.scissor(vx,vy,vw,vh);gl.clearColor(.62,.74,.88,1);gl.clearStencil(0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+function draw(S){lastS=S;const [vx,vy,vw,vh]=S.box||[0,0,c.width,c.height];S.asp=vw/vh;now=null;tint=[0,0,0,0];alpha=1;gl.viewport(vx,vy,vw,vh);gl.enable(gl.SCISSOR_TEST);gl.scissor(vx,vy,vw,vh);gl.clearColor(.50,.66,.85,1);gl.clearStencil(0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.uniformMatrix4fv(U.m,false,camera(S.eye,S.yaw,S.pitch,S.fov,S.asp));gl.uniform3fv(U.eye,S.eye);
  if(S.mesh){gl.bindBuffer(gl.ARRAY_BUFFER,S.mesh.v);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(1);gl.vertexAttrib3f(1,1,1,1);gl.enableVertexAttribArray(2);gl.bindBuffer(gl.ARRAY_BUFFER,S.mesh.nb);gl.vertexAttribPointer(2,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,S.mesh.i);gl.uniformMatrix4fv(U.o,false,I);gl.uniform1f(U.map,1);gl.drawElements(gl.TRIANGLES,S.mesh.n,gl.UNSIGNED_INT,0);gl.disableVertexAttribArray(2);gl.vertexAttrib3f(2,0,0,1);}
  gl.uniform1f(U.map,0);now=null;
@@ -187,6 +185,6 @@ function draw(S){lastS=S;const [vx,vy,vw,vh]=S.box||[0,0,c.width,c.height];S.asp
  tint=[.95,.05,.18,1];alpha=.72;for(const P of S.people)if(P.enemy)person(P,true);
  gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);alpha=1;
  for(const P of S.people){tint=P.enemy?P.seen?[.37,.94,.64,.60]:[.98,.08,.12,.62]:[0,0,0,0];person(P);}tint=[0,0,0,0];
- gl.enable(gl.BLEND);gl.depthMask(false);alpha=.6;for(const s of S.smokes||[])part(B.ball,at([s[0],s[1],s[2]+50],[140,140,90]),[.86,.87,.88]);alpha=1;gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.enable(gl.BLEND);gl.depthMask(false);alpha=.42;for(const s of S.smokes||[])for(const o of [[0,0,0,1],[70,30,10,.8],[-60,45,-10,.75],[20,-70,20,.8],[10,10,60,.7]])part(B.ball,at([s[0]+o[0],s[1]+o[1],s[2]+50+o[2]],[140*o[3],140*o[3],100*o[3]]),[.82,.83,.84]);alpha=1;gl.depthMask(true);gl.disable(gl.BLEND);
  if(S.view)myGun(S);}
 return {init,load,upload,draw};})();

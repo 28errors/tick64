@@ -55,7 +55,7 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   g.fillStyle = bg; g.fillRect(0, 0, SW, SH);
   g.textBaseline = "alphabetic";
   // header, with the rebuilt-in-3D line under it
-  g.font = `700 21px ${FAM}`; g.fillStyle = ink; g.fillText("tick64 - cheat forensics - trained on 1,309 known cheaters", PAD, 33);
+  g.font = `700 21px ${FAM}`; g.fillStyle = ink; g.fillText("tick64 - cheat forensics - trained on 735 million moments", PAD, 33);
   const blue = C("--blue") || "#8fbaff";
   g.fillStyle = "rgba(143,186,255,.15)"; g.beginPath(); g.arc(PAD + 5, 53, 8, 0, 7); g.fill();
   g.fillStyle = blue; g.beginPath(); g.arc(PAD + 5, 53, 4, 0, 7); g.fill();

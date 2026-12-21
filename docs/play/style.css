@@ -40,12 +40,13 @@ header nav [aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 
 .stage{position:relative;width:var(--v);margin:0 auto;aspect-ratio:16/9;border-radius:2px;overflow:hidden;background:#181818}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.chip{position:absolute;top:12px;border-radius:2px;padding:6px 12px;font-weight:700;font-size:16px;line-height:1.3;background:rgba(0,0,0,.84)}
-.chip{left:12px;display:flex;align-items:center;gap:8px}
-.chip:not(.count){top:52px}
-.chip.hid{background:var(--red)}
+.chip{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:5px 12px 5px 10px;font-weight:600;font-size:15px;line-height:1.35;color:var(--ink);background:rgba(12,12,12,.72);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
+.chip::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.chip.hid{background:rgba(201,48,44,.30);border-color:rgba(255,128,120,.60);color:#ffe4e1}
+.chip.hid::before{background:var(--red2)}
 .chip.count{left:auto;right:12px}
-.chip.vis{background:#0c6b3a}
+.chip.vis{background:rgba(37,134,74,.32);border-color:rgba(74,222,147,.55);color:#dcfce9}
+.chip.vis::before{background:var(--green2)}
 .bigplay{position:absolute;inset:0;margin:auto;width:88px;height:88px;border-radius:50%;background:#fff;color:#000;padding:0}
 .bigplay svg{width:52px;height:52px}
 .bigplay:hover{background:#ddd}
@@ -148,8 +149,6 @@ dialog .go{margin-top:10px}
 .intro #end{display:none}
 kbd{font:700 14px ui-monospace,monospace;background:var(--line);color:var(--ink);border-radius:2px;padding:3px 7px}
 
-.real{display:flex;align-items:center;gap:9px;font-weight:700}
-.badge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.84);border-radius:2px;padding:6px 12px;font-size:16px;line-height:1.3}
 .after{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.6)}
 .after .quiet{min-height:50px}
 .after .go,.pop .go{position:relative;overflow:hidden}
@@ -172,6 +171,8 @@ kbd{font:700 14px ui-monospace,monospace;background:var(--line);color:var(--ink)
 /* the announcement: a thin box with brackets on its corners */
 .news{position:relative;padding:5px 13px;border:1px solid var(--line);font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap}
 .news::before{content:"";position:absolute;inset:-5px;pointer-events:none;--b:linear-gradient(#f5f5f5,#f5f5f5);background:var(--b) 0 0/12px 2px,var(--b) 0 0/2px 12px,var(--b) 100% 0/12px 2px,var(--b) 100% 0/2px 12px,var(--b) 0 100%/12px 2px,var(--b) 0 100%/2px 12px,var(--b) 100% 100%/12px 2px,var(--b) 100% 100%/2px 12px;background-repeat:no-repeat}
+.rebuilt{width:min(1240px,100vw - 40px);margin:0 auto 2px;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;line-height:1.25;color:var(--blue);flex:none}
+.rebuilt::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(143,186,255,.15)}
 
 #intro{position:fixed;inset:var(--h) 0 0;width:auto;z-index:6;right:54vw;padding:28px 40px 40px max(20px,50vw - 620px);display:flex;flex-direction:column;overflow:auto;background:var(--bg)}
 #intro>div{margin:auto 0;max-width:600px;display:grid;gap:18px;justify-items:start}
@@ -229,10 +230,9 @@ kbd{font:700 14px ui-monospace,monospace;background:var(--line);color:var(--ink)
  .quiet{font-size:15px;padding:0 10px}
  .pitch h1{font-size:22px}
  .pitch p{font-size:16px}
- .chip{font-size:14px;padding:4px 9px;top:8px;left:8px}
- .chip:not(.count){top:38px}
+ .chip{font-size:14px;padding:4px 10px 4px 8px;top:8px;left:8px}
  .chip.count{left:auto;right:8px}
- .badge{font-size:14px;padding:4px 9px;top:8px;left:8px}
+ .rebuilt{width:calc(100vw - 24px);font-size:15px}
  .bigplay{width:64px;height:64px}
  .bigplay svg{width:38px;height:38px}
  .controls{flex-wrap:wrap}

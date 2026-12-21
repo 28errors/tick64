@@ -45,7 +45,6 @@
 .who>h3{padding:0 8px}
 
 .report .stage{width:100%}
-.report .real.badge{left:50%;top:10px;transform:translateX(-50%);z-index:2;background:rgba(0,0,0,.86);border:1px solid rgba(255,255,255,.28);padding:6px 14px;font-size:14px;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
 .side{display:flex;flex-direction:column;min-height:0;position:relative}
 .rounds{display:flex;gap:3px;margin:12px 0}
 .rounds span{flex:1;height:34px;border-radius:2px;background:var(--panel);display:flex;flex-direction:column-reverse;gap:2px;padding:3px 2px}
@@ -60,7 +59,7 @@
 .kills .odd em{color:var(--red2)}
 .kills small{grid-column:1/-1;font-size:15px;color:var(--mute)}
 .report .caption{font-size:17px;padding:8px 0 0}
-.chip.plainc{background:rgba(0,0,0,.84)}
+.report .chip{white-space:nowrap}
 .fine{color:var(--mute);font-size:16px;margin:24px 0 0;max-width:60em}
 dialog ol{padding-left:22px;margin:12px 0}
 code{font:700 15px ui-monospace,monospace;background:var(--line);border-radius:2px;padding:3px 7px;overflow-wrap:anywhere}

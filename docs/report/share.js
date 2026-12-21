@@ -54,17 +54,21 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   const { text: title, flag, map } = headline(rep, mapName, scoreOf);
   g.fillStyle = bg; g.fillRect(0, 0, SW, SH);
   g.textBaseline = "alphabetic";
-  // header
-  g.font = `700 21px ${FAM}`; g.fillStyle = ink; g.fillText("tick64 - CS2 cheat forensics scanner", PAD, 35);
-  fit(g, title, PAD, 76, SW - 2 * PAD, 25, 600, ink);
+  // header, with the rebuilt-in-3D line under it
+  g.font = `700 21px ${FAM}`; g.fillStyle = ink; g.fillText("tick64 - CS2 cheat forensics scanner", PAD, 33);
+  const blue = C("--blue") || "#8fbaff";
+  g.fillStyle = "rgba(143,186,255,.15)"; g.beginPath(); g.arc(PAD + 5, 53, 8, 0, 7); g.fill();
+  g.fillStyle = blue; g.beginPath(); g.arc(PAD + 5, 53, 4, 0, 7); g.fill();
+  g.font = `600 13px ${FAM}`; g.fillStyle = blue; g.fillText("Real CS2 match, rebuilt in 3D", PAD + 18, 57);
+  fit(g, title, PAD, 89, SW - 2 * PAD, 25, 600, ink);
   const flagLine = `${flag.length} flagged`;
   g.font = `500 13.5px ${FAM}`; g.fillStyle = mute;
-  g.fillText(`${map} match, ${rep.rounds} rounds, ${rep.players.length} players checked, ${flagLine}`, PAD, 99);
-  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 114); g.lineTo(SW, 114); g.stroke();
+  g.fillText(`${map} match, ${rep.rounds} rounds, ${rep.players.length} players checked, ${flagLine}`, PAD, 108);
+  g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 121); g.lineTo(SW, 121); g.stroke();
 
   // columns
   const leftX = PAD, leftW = 154, gap = 16;
-  const stageX = leftX + leftW + gap, stageW = 648, stageY = 126, stageH = stageW * 9 / 16;
+  const stageX = leftX + leftW + gap, stageW = 648, stageY = 131, stageH = stageW * 9 / 16;
   const rightX = stageX + stageW + gap, rightW = SW - PAD - rightX;
 
   // left: scores and the selected player's checks
@@ -114,10 +118,18 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   } catch { g.fillStyle = "#181818"; g.fillRect(stageX, stageY, stageW, stageH); }
   const chip = $("see") && !$("see").hidden ? $("see").textContent.trim() : "";
   const count = `Clip ${cur.i + 1} of ${clips.length}`;
-  g.font = `700 11.5px ${FAM}`;
-  if (chip) { const w = g.measureText(chip).width + 18; g.fillStyle = "rgba(0,0,0,.84)"; rr(g, stageX + 9, stageY + 9, w, 24, 2); g.fill(); g.fillStyle = "#fff"; g.fillText(chip, stageX + 18, stageY + 25); }
-  { const w = g.measureText(count).width + 18; g.fillStyle = "rgba(0,0,0,.84)"; rr(g, stageX + stageW - 9 - w, stageY + 9, w, 24, 2); g.fill(); g.fillStyle = "#fff"; g.fillText(count, stageX + stageW - 9 - w + 9, stageY + 25); }
-  { const banner = "REAL CS2 MATCH REBUILT IN 3D"; g.font = `700 10.5px ${FAM}`; const bw = g.measureText(banner).width + 20; g.fillStyle = "rgba(0,0,0,.86)"; rr(g, stageX + (stageW - bw) / 2, stageY + 9, bw, 24, 2); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(banner, stageX + stageW / 2, stageY + 25); g.textAlign = "left"; }
+  const seeEl = $("see"), chipRed = !!seeEl && seeEl.classList.contains("hid");
+  const pill = (txt, x, y, right, red) => {
+    g.font = `600 12px ${FAM}`;
+    const h = 26, w = g.measureText(txt).width + 7 + 11 + 12, x0 = right ? x - w : x;
+    rr(g, x0, y, w, h, 5);
+    g.fillStyle = red ? "rgba(201,48,44,.30)" : "rgba(12,12,12,.72)"; g.fill();
+    g.strokeStyle = red ? "rgba(255,128,120,.60)" : "rgba(255,255,255,.16)"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = red ? red : "#cacaca"; g.beginPath(); g.arc(x0 + 12, y + h / 2, 3, 0, 7); g.fill();
+    g.fillStyle = red ? "#ffe4e1" : ink; g.fillText(txt, x0 + 22, y + h / 2 + 4.2);
+  };
+  if (chip) pill(chip, stageX + 10, stageY + 10, false, chipRed);
+  pill(count, stageX + stageW - 10, stageY + 10, true, false);
 
   // caption
   const cap = $("caption")?.textContent.trim() || "";

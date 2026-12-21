@@ -164,7 +164,7 @@ function eyes(m) {
   const fov = steps ? 2 * Math.atan(Math.tan(steps[Math.min(m.zoom, 2) - 1] * R / 2) * .75) / R : 73.74, scoped = !!steps && CSModels.SCOPED.has(m.me.gun);
   const open = m.open > 0 && !m.smoke;
   View3D.draw({
-    eye, yaw, pitch, fov, mesh: mesh.gpu, people: [...m.who.filter((p, k) => p && k !== cur.me), ...m.down.filter(b => b.k !== cur.me)].map(p => p.enemy ? { ...p, seen: open } : p),
+    eye, yaw, pitch, fov, mesh: mesh.gpu, people: [...m.who.filter((p, k) => p && k === cur.foe), ...m.down.filter(b => b.k === cur.foe)].map(p => ({ ...p, seen: open })),  // only the enemy is drawn in 3D, no teammates
     smokes: cur.smokes.filter(s => s[2] <= m.t && m.t <= s[3]).map(s => [s[0], s[1], eye[2] - 64]),
     view: m.me && !scoped ? { gun: m.me.gun, shot: m.me.shot, ct: m.me.ct, go: Math.min(1, Math.hypot(...m.me.move)), step: m.me.step } : null,
   });

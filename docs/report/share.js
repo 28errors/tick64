@@ -2,7 +2,7 @@
 // headline, player scores, the 3D clip, and the moments list.
 import { $, cur, clips, frameAt, clipSpan, show, stop, STEP, TICK } from "../play/player.js";
 
-const SW = 1080, SH = 648, PAD = 22, FPS = 8, MAX_FRAMES = 32;
+const SW = 1080, SH = 620, PAD = 22, FPS = 8, MAX_FRAMES = 32;
 const FAM = "'Atkinson Hyperlegible Next',system-ui,sans-serif";
 const C = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s ?? "");
@@ -136,11 +136,6 @@ function paint(g, rep, who, items, mapName, gunName, scoreOf, momentScore, check
   g.font = `500 14px ${FAM}`; g.fillStyle = ink;
   wrap(g, cap, stageW).slice(0, 3).forEach((s, i) => g.fillText(s, stageX, stageY + stageH + 26 + i * 19));
 
-  // footer
-  g.strokeStyle = line; g.beginPath(); g.moveTo(0, SH - 30); g.lineTo(SW, SH - 30); g.stroke();
-  g.font = `500 11px ${FAM}`; g.fillStyle = mute;
-  g.fillText("tick64, CS2 cheat forensics scanner", PAD, SH - 12);
-  g.textAlign = "right"; g.fillText("A flag is not proof.  28errors.github.io/tick64", SW - PAD, SH - 12); g.textAlign = "left";
 }
 
 export async function saveGif({ rep, who, items, mapName, gunName, scoreOf, momentScore, checks, checkScore }) {

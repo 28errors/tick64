@@ -86,7 +86,7 @@ export function play() {
   requestAnimationFrame(tick);
 }
 play.run = 0;
-export function stop() { hold(); playing = false; icon($("play"), "play"); $("play").setAttribute("aria-label", "Play"); }
+export function stop() { hold(); playing = false; icon($("play"), "play"); $("play").setAttribute("aria-label", "Play"); if (cur) draw(); }
 export const toggle = () => playing ? stop() : play();
 export const isPlaying = () => playing;
 export const stepTick = d => { if (!cur || playing) return; stop(); $("bigplay").hidden = true; frameAt(Math.max(0, Math.min(cur.end, Math.round(time) + d))); };
@@ -145,7 +145,14 @@ function draw() {
   const m = moment();
   $("time").value = time; { const at = time / cur.end * 100 + "%"; $("time").style.setProperty("--at", at); $("time").parentElement.style.setProperty("--at", at); }
   if (!cur.watched && m.t >= cur.last && !document.body.classList.contains("intro")) { cur.watched = true; on.watched(cur.i); }
-  if (flat) { above(m); chart(); } else eyes(m);
+  if (flat) { snap(); above(m); chart(); } else { eyes(m); snap(); }
+}
+// While paused, copy the 3D frame onto a plain 2D canvas so the stage still shows
+// the frame in browsers/webviews that drop WebGL layers from screenshots or when idle.
+function snap() {
+  const p = $("poster"); if (!p) return;
+  if (flat || playing) { p.hidden = true; return; }
+  try { const g = p.getContext("2d"); g.clearRect(0, 0, p.width, p.height); g.drawImage($("eyes"), 0, 0); p.hidden = false; } catch { p.hidden = true; }
 }
 // the canvas is always 1280 wide, so letters grow when it is shown small
 const big = () => Math.min(2, Math.max(1, 760 / ($("over").clientWidth || 1280))), font = () => `700 ${Math.round(24 * big())}px 'Atkinson Hyperlegible Next',system-ui,sans-serif`;

@@ -54,6 +54,7 @@ const REPLAY = `
     <div class="watch" id="watch">
       <div class="stage" id="stage">
         <canvas id="eyes" width="1280" height="720" aria-label="The fight through the player's eyes"></canvas>
+        <canvas id="poster" width="1280" height="720" aria-hidden="true" hidden></canvas>
         <canvas id="over" width="1280" height="720" aria-label="The fight, drawn over the view"></canvas>
         <div class="wait" id="wait" hidden></div>
         <div class="tags">
@@ -91,6 +92,7 @@ const REPLAY = `
     <aside class="side" id="side" aria-label="Suspicious kills">
       <div class="s-head"><span class="k-t" id="k_head"></span><div class="hist" id="hist" aria-hidden="true"></div></div>
       <div class="klist" id="kills"></div>
+      <span class="kfade" aria-hidden="true"></span>
     </aside>
   </div>
 
@@ -121,7 +123,7 @@ function fitSide() {
   const side = $("side"), watch = $("watch");
   if (!side || !watch) return;
   const wide = matchMedia("(min-width:1101px)").matches;
-  side.style.height = wide && !$("r_body").hidden ? watch.offsetHeight + "px" : "";
+  side.style.height = wide && !$("r_body").hidden ? watch.getBoundingClientRect().height + "px" : "";
   if (wide && !ro) { ro = new ResizeObserver(fitSide); ro.observe(watch); }
 }
 
@@ -145,15 +147,24 @@ function renderPlayers() {
 
 // ---------- kills list + row
 function itemLabel(it) { return it.kill ? `${it.gun} ${it.head ? "headshot" : "body shot"}` : "Aimed through cover"; }
+function markScroll() {
+  const ul = $("kills"), side = $("side");
+  if (!ul || !side) return;
+  const scrolls = ul.scrollHeight > ul.clientHeight + 2;
+  side.classList.toggle("scrolls", scrolls);
+  side.classList.toggle("at-end", !scrolls || ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 2);
+}
 function renderKills(headText) {
   $("k_head").textContent = headText;
   const kills = items.filter(i => i.kill), lo = kills.length ? Math.min(...kills.map(i => i.rare)) : 0, hi = kills.length ? Math.max(...kills.map(i => i.rare)) : 1;
   $("hist").innerHTML = items.map(i => i.odd ? `<i class="on" style="height:${12 + Math.round((i.rare - lo) / ((hi - lo) || 1) * 4)}px"></i>` : `<i></i>`).join("");
   const ul = $("kills");
   ul.innerHTML = items.map((it, n) => {
-    const inner = `<span class="txt"><span class="l1">Round ${esc(it.round ?? "?")}, ${esc(it.foe)}</span><span class="l2">${esc(itemLabel(it))}</span>${it.reason ? `<span class="l3">${esc(it.reason)}</span>` : ""}</span>${it.score != null ? `<span class="sc">${it.score}</span>` : ""}`;
+    const inner = `<span class="txt"><span class="l1">Round ${esc(it.round ?? "?")}, ${esc(it.foe)}</span><span class="l2">${esc(itemLabel(it))}</span>${it.reason ? `<span class="l3" title="${esc(it.reason)}">${esc(it.reason)}</span>` : ""}</span>${it.score != null ? `<span class="sc">${it.score}</span>` : ""}`;
     return `<li>${it.clip != null ? `<button type="button" class="k" data-n="${n}" aria-current="false">${inner}</button>` : `<div class="k off">${inner}</div>`}</li>`;
   }).join("");
+  ul.scrollTop = 0;
+  markScroll();
   ul.querySelectorAll("button.k").forEach(el => {
     const it = items[+el.dataset.n];
     el.addEventListener("click", async () => {
@@ -198,9 +209,11 @@ on.show = i => {
     if (on) curEl = el;
   });
   if (curEl) {
-    const r = curEl.getBoundingClientRect(), u = ul.getBoundingClientRect();
-    if (r.top < u.top || r.bottom > u.bottom) ul.scrollTop += r.top - u.top - 6;
+    const r = curEl.getBoundingClientRect(), u = ul.getBoundingClientRect(), pad = 6;
+    if (r.top < u.top + pad) ul.scrollTop -= (u.top + pad - r.top);
+    else if (r.bottom > u.bottom - pad) ul.scrollTop += (r.bottom - u.bottom + pad);
   }
+  markScroll();
   drawRow(it);
 };
 
@@ -417,6 +430,8 @@ $("gif").onclick = () => {
   });
 };
 
+$("kills").addEventListener("scroll", markScroll, { passive: true });
+addEventListener("resize", markScroll);
 const landingUpload = $("upload");
 if (landingUpload) bindUpload(landingUpload, id => location.assign(new URL("match/" + id, BASE).href));
 const goneForm = document.getElementById("gone-upload");

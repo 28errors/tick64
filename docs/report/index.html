@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tick64</title>
-<meta http-equiv="refresh" content="0; url=../">
-<script>location.replace("../");</script>
+<link rel="canonical" href="https://tick64.com/">
+<meta http-equiv="refresh" content="0; url=https://tick64.com/">
+<script>
+(function () {
+  var rest = location.pathname.replace(/^\/tick64/, "") || "/";
+  location.replace("https://tick64.com" + rest + location.search + location.hash);
+})();
+</script>
 </head>
-<body><a href="../">tick64</a></body>
+<body><p>tick64 is at <a href="https://tick64.com/">tick64.com</a>.</p></body>
 </html>

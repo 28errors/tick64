@@ -4,72 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tick64</title>
-<meta name="description" content="Drop in a CS2 match recording (.dem). tick64 reads every player 64 times a second, scores all 10 players, and shows the moments behind every flag as 3D clips.">
-<meta property="og:url" content="https://tick64.com/">
-<meta property="og:image" content="https://tick64.com/img/share.png">
 <link rel="canonical" href="https://tick64.com/">
-<meta property="og:title" content="tick64">
-<meta property="og:description" content="Drop in a CS2 match recording (.dem). tick64 reads every player 64 times a second, scores all 10 players, and shows the moments behind every flag as 3D clips.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="report/report.css">
+<meta http-equiv="refresh" content="0; url=https://tick64.com/">
+<script>
+(function () {
+  var rest = location.pathname.replace(/^\/tick64/, "") || "/";
+  location.replace("https://tick64.com" + rest + location.search + location.hash);
+})();
+</script>
 </head>
-<body data-page="landing" data-data="report/data/">
-
-<header class="topbar">
-  <a href="./" class="logo">tick64</a>
-  <nav aria-label="Main"></nav>
-  <a href="#upload" class="up" id="go-upload">Upload a demo</a>
-</header>
-
-<section class="hero">
-  <div class="hero-copy">
-    <h1>Find cheaters in your CS2 match.</h1>
-    <p>Drop in a .dem file. tick64 reads every player’s aim, shots and movement 64 times a second, works out who could actually see whom, and scores all 10 players from 0 to 100. Then it shows you the moments behind every flag as 3D clips, so you can check them yourself.</p>
-  </div>
-
-  <form class="drop" id="upload" tabindex="0" action="#" novalidate aria-label="Upload a match recording">
-    <div class="dz" data-state="idle">
-      <span class="icn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ECECEC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"></path></svg></span>
-      <span class="t">Drop your .dem file here</span>
-      <label class="pick" for="demo">Choose a file</label>
-      <input class="vh" id="demo" type="file" accept=".dem,.gz,.bz2,.zst">
-      <span class="hint">.dem, .dem.gz, .dem.bz2 or .dem.zst. Results in about 2 minutes.</span>
-      <p class="err-line" role="alert" hidden></p>
-      <div class="sample" id="sample">
-        <span class="s-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#A3A6AD" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg></span>
-        <span class="s-txt">
-          <span class="s-t">Sample <span class="s-ext mono">.dem</span> preloaded</span>
-          <a class="s-name mono" href="report/data/sample-inferno.dem.bz2" download>sample-inferno.dem.bz2</a>
-          <span class="s-sub" id="sample-sub">CS2 match recording, 25.6 MB</span>
-        </span>
-        <button type="button" class="pick ghost sm" id="sample-go">Scan sample</button>
-      </div>
-    </div>
-    <div class="dz" data-state="busy" hidden>
-      <span class="spin" aria-hidden="true"></span>
-      <span class="file mono"></span>
-      <span class="pct" aria-live="polite"></span>
-      <div class="bar" role="progressbar" aria-label="Upload and scan progress"><i></i></div>
-      <button type="button" class="pick ghost cancel">Cancel</button>
-    </div>
-    <div class="dz" data-state="err" hidden>
-      <span class="icn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6B5A" stroke-width="1.8" stroke-linecap="round"><path d="M12 7v6M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg></span>
-      <span class="msg"></span>
-      <button type="button" class="pick ghost again">Try another file</button>
-    </div>
-  </form>
-</section>
-
-<main>
-  <section class="replay" id="replay" aria-label="Example match"></section>
-</main>
-
-
-<script src="play/cs_models.js"></script>
-<script src="play/view3d.js"></script>
-<script src="play/gif.js"></script>
-<script type="module" src="report/app.js"></script>
-</body>
+<body><p>tick64 is at <a href="https://tick64.com/">tick64.com</a>.</p></body>
 </html>

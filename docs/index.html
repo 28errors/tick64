@@ -34,6 +34,15 @@
       <input class="vh" id="demo" type="file" accept=".dem,.gz,.bz2,.zst">
       <span class="hint">.dem, .dem.gz, .dem.bz2 or .dem.zst. Results in about 2 minutes.</span>
       <p class="err-line" role="alert" hidden></p>
+      <div class="sample" id="sample">
+        <span class="s-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#A3A6AD" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg></span>
+        <span class="s-txt">
+          <span class="s-t">Sample <span class="s-ext mono">.dem</span> preloaded</span>
+          <span class="s-name mono">sample-inferno.dem.bz2</span>
+          <span class="s-sub" id="sample-sub">Loading…</span>
+        </span>
+        <button type="button" class="pick ghost sm" id="sample-go" disabled>Loading…</button>
+      </div>
     </div>
     <div class="dz" data-state="busy" hidden>
       <span class="spin" aria-hidden="true"></span>
@@ -54,11 +63,6 @@
   <section class="replay" id="replay" aria-label="Example match"></section>
 </main>
 
-<footer class="foot"><div class="in">
-  <span class="logo">tick64</span>
-  <span>Example match from <a href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection">CS2CD</a> by Loo and Lužkov, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Players are anonymous.</span>
-  <span class="far">Not affiliated with Valve.</span>
-</div></footer>
 
 <script src="play/cs_models.js"></script>
 <script src="play/view3d.js"></script>

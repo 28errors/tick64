@@ -359,7 +359,47 @@ function bindUpload(form, onDone) {
   form.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; form.classList.remove("over"); } });
   form.addEventListener("drop", e => { e.preventDefault(); depth = 0; form.classList.remove("over"); take(e.dataTransfer.files[0]); });
   form.addEventListener("submit", e => e.preventDefault());
-  return { reset };
+  return { reset, take, busy, fail, line };
+}
+
+// Landing only: keep a real .dem sample preloaded so a visitor sees what a match
+// recording is and can scan it with one click. It runs through the same upload box.
+function bindSample(form, up) {
+  const box = $("sample"), go = $("sample-go"), sub = $("sample-sub");
+  if (!box || !go || !sub) return;
+  const url = new URL("report/data/sample-inferno.dem.bz2", BASE).href;
+  let blob = null, p = null;
+  const load = () => {
+    if (p) return p;
+    go.disabled = true; go.textContent = "Loading…";
+    p = (async () => {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("sample missing");
+      const total = +(r.headers.get("Content-Length") || 0), chunks = []; let got = 0;
+      if (r.body && r.body.getReader) {
+        const rd = r.body.getReader();
+        for (; ;) {
+          const { done, value } = await rd.read(); if (done) break;
+          chunks.push(value); got += value.length;
+          const mb = (got / 1048576).toFixed(1);
+          sub.textContent = total ? `Preloading ${Math.min(100, Math.round(got / total * 100))}% (${mb} MB)` : `Preloading (${mb} MB)`;
+        }
+        blob = new Blob(chunks, { type: "application/octet-stream" });
+      } else { blob = await r.blob(); got = blob.size; }
+      sub.textContent = `CS2 match recording, ${(got / 1048576).toFixed(1)} MB`;
+      go.disabled = false; go.textContent = "Scan sample";
+    })().catch(e => {
+      console.error(e); p = null; sub.textContent = "The sample recording didn't load.";
+      go.textContent = "Scan sample"; go.disabled = false;
+    });
+    return p;
+  };
+  load();
+  go.addEventListener("click", async () => {
+    if (!blob) { await load(); if (!blob) return; }
+    const f = new File([blob], "sample-inferno.dem.bz2", { type: "application/octet-stream" });
+    up.take(f);
+  });
 }
 
 // ---------- routing
@@ -433,7 +473,10 @@ $("gif").onclick = () => {
 $("kills").addEventListener("scroll", markScroll, { passive: true });
 addEventListener("resize", markScroll);
 const landingUpload = $("upload");
-if (landingUpload) bindUpload(landingUpload, id => location.assign(new URL("match/" + id, BASE).href));
+if (landingUpload) {
+  const up = bindUpload(landingUpload, id => location.assign(new URL("match/" + id, BASE).href));
+  bindSample(landingUpload, up);
+}
 const goneForm = document.getElementById("gone-upload");
 if (goneForm) bindUpload(goneForm, id => location.assign(new URL("match/" + id, BASE).href));
 

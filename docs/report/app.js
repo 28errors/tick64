@@ -299,6 +299,18 @@ fetch("/api/ready").then(r => r.ok ? r.json() : null).then(j => { ready = !!j?.r
 const STAGE_PCT = { "Waiting for the scan before this one": 10, "Starting": 14, "Reading the recording": 22, "Checking what each team could know": 32, "Finding every fight": 40, "Watching how everyone moves": 54, "Rebuilding the moments in 3D": 80, "Done": 100 };
 const stagePct = s => STAGE_PCT[s] ?? (s && /(\d) of/.test(s) ? 60 + 5 * (+s.match(/(\d) of/)[1] - 1) : 60);
 
+// an anonymous id this browser keeps, so the stats can tell one visitor from another without an account
+function userId() {
+  try {
+    let u = localStorage.getItem("tick64-user");
+    if (!/^[\w-]{8,64}$/.test(u || "")) {
+      u = "u-" + [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("tick64-user", u);
+    }
+    return u;
+  } catch { return ""; }
+}
+
 function bindUpload(form, onDone) {
   const dz = k => form.querySelector(`[data-state="${k}"]`);
   const input = form.querySelector('input[type="file"]'), errline = form.querySelector(".err-line");
@@ -336,6 +348,7 @@ function bindUpload(form, onDone) {
     xhr.open("POST", "/api/scan");
     xhr.responseType = "json";
     xhr.setRequestHeader("X-Aimbench-File", encodeURIComponent(f.name));
+    xhr.setRequestHeader("X-Tick64-User", userId());
     xhr.upload.onprogress = e => { if (e.lengthComputable && live) busy(`Uploading ${Math.round(e.loaded / e.total * 100)}%`, e.loaded / e.total * 100, f.name); };
     xhr.onload = () => {
       const x = xhr; xhr = null;
@@ -417,6 +430,10 @@ async function loadScan(id) {
 }
 
 // ---------- start
+// one page view per page opened, no cookies. the worker hashes the address into a number that changes every day.
+const STATS = "https://tick64-votes.tick64-votes.workers.dev";
+function countView(what) { try { fetch(STATS + "/view", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ page: what }), keepalive: true }).catch(() => { }); } catch { } }
+countView(page === "match" ? "scan" : "home");
 buildReplay();
 init();
 if (!has3d) { const seg = $("vseg"); if (seg) seg.hidden = true; }

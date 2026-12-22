@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /match/
+Disallow: /scans/
+Sitemap: https://tick64.com/sitemap.xml

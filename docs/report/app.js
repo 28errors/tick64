@@ -296,6 +296,7 @@ async function loadReport(folder) {
 let ready = false;
 fetch("/api/ready").then(r => r.ok ? r.json() : null).then(j => { ready = !!j?.ready; }).catch(() => { ready = false; });
 
+const LOCAL = /^(localhost|127.0.0.1)$/.test(location.hostname);   // running on this computer vs hosted
 const STAGE_PCT = { "Waiting for the scan before this one": 10, "Starting": 14, "Reading the recording": 22, "Checking what each team could know": 32, "Finding every fight": 40, "Watching how everyone moves": 54, "Rebuilding the moments in 3D": 80, "Done": 100 };
 const stagePct = s => STAGE_PCT[s] ?? (s && /(\d) of/.test(s) ? 60 + 5 * (+s.match(/(\d) of/)[1] - 1) : 60);
 
@@ -341,7 +342,7 @@ function bindUpload(form, onDone) {
     if (!/\.dem(\.(gz|bz2|zst))?$/i.test(f.name)) return line("That's not a CS2 demo file");
     if (f.size > MAX_BYTES) return line(`That file is over ${MAX_MB} MB`);
     line("");
-    if (!ready) return fail("The upload needs the scanner running on this computer. Start it with python scripts/report_server.py, then open http://localhost:8780/ and try again.");
+    if (!ready) return fail(LOCAL ? "The upload needs the scanner running on this computer. Start it with python scripts/report_server.py, then open http://localhost:8780/ and try again." : "The scanner isn't ready right now. Give it a minute and try again.");
     live = true;
     busy("Uploading 0%", 0, f.name);
     xhr = new XMLHttpRequest();
@@ -393,7 +394,7 @@ function matchId() {
   const id = q.get("id") || q.get("m") || (location.hash.match(/^#([0-9a-f]{16})$/i) || [])[1];
   return id ? id.toLowerCase() : null;
 }
-const GONE_TEXT = "Scans are kept for a short while on the computer that ran them. Upload the recording again to get a fresh report.";
+const GONE_TEXT = "Scans are kept for up to a day. Upload the recording again to get a fresh report.";
 function showGone(detail) {
   $("replay").hidden = true;
   const g = $("gone"); g.hidden = false;

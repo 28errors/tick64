@@ -362,49 +362,19 @@ function bindUpload(form, onDone) {
   return { reset, take, busy, fail, line };
 }
 
-// Landing only: keep a real .dem sample preloaded so a visitor sees what a match
-// recording is and can scan it with one click. It runs through the same upload box.
+// Landing only: the sample .dem is a bundled, already-scanned match report
+// (report/sample/), so it opens instantly with no scanner or upload needed.
 function bindSample(form, up) {
   const box = $("sample"), go = $("sample-go"), sub = $("sample-sub");
-  if (!box || !go || !sub) return;
-  const url = new URL("report/data/sample-inferno.dem.bz2", BASE).href;
-  let blob = null, p = null;
-  const load = () => {
-    if (p) return p;
-    go.disabled = true; go.textContent = "Loading…";
-    p = (async () => {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error("sample missing");
-      const total = +(r.headers.get("Content-Length") || 0), chunks = []; let got = 0;
-      if (r.body && r.body.getReader) {
-        const rd = r.body.getReader();
-        for (; ;) {
-          const { done, value } = await rd.read(); if (done) break;
-          chunks.push(value); got += value.length;
-          const mb = (got / 1048576).toFixed(1);
-          sub.textContent = total ? `Preloading ${Math.min(100, Math.round(got / total * 100))}% (${mb} MB)` : `Preloading (${mb} MB)`;
-        }
-        blob = new Blob(chunks, { type: "application/octet-stream" });
-      } else { blob = await r.blob(); got = blob.size; }
-      sub.textContent = `CS2 match recording, ${(got / 1048576).toFixed(1)} MB`;
-      go.disabled = false; go.textContent = "Scan sample";
-    })().catch(e => {
-      console.error(e); p = null; sub.textContent = "The sample recording didn't load.";
-      go.textContent = "Scan sample"; go.disabled = false;
-    });
-    return p;
-  };
-  load();
-  go.addEventListener("click", async () => {
-    if (!blob) { await load(); if (!blob) return; }
-    const f = new File([blob], "sample-inferno.dem.bz2", { type: "application/octet-stream" });
-    up.take(f);
-  });
+  if (!box || !go) return;
+  go.disabled = false;
+  go.textContent = "Scan sample";
+  go.addEventListener("click", () => location.assign(new URL("match/?id=sample", BASE).href));
 }
 
 // ---------- routing
 function matchId() {
-  const m = location.pathname.match(/\/match\/([0-9a-f]{16})\/?$/i);
+  const m = location.pathname.match(/\/match\/([0-9a-f]{16}|sample)\/?$/i);
   if (m) return m[1].toLowerCase();
   const q = new URLSearchParams(location.search);
   const id = q.get("id") || q.get("m") || (location.hash.match(/^#([0-9a-f]{16})$/i) || [])[1];
@@ -421,6 +391,10 @@ function showGone(detail) {
 let pollStop = false;
 async function loadScan(id) {
   if (!id) return showGone("");
+  if (id === "sample") {      // bundled example scan: no API, no upload
+    try { await loadReport("report/sample/"); } catch (e) { console.error(e); showGone(""); }
+    return;
+  }
   let j = null;
   try { const r = await fetch(`/api/scan/${id}`, { cache: "no-store" }); if (!r.ok) return showGone(""); j = await r.json(); }
   catch { return showGone("The scanner stopped answering. Is it still running?"); }

@@ -7,7 +7,7 @@ export const $ = id => document.getElementById(id);
 // It stops at 99, because no score is proof.
 export const points = n => Math.max(0, Math.min(99, Math.round(100 * Math.log(n) / Math.log(400))));
 export const icon = (b, n) => b.querySelector("use").setAttribute("href", "#i-" + n);
-export const on = { show() {}, watched() {}, skip: false };      // skip: go straight to the next clip, without the card in between
+export const on = { show() {}, watched() {}, skip: false, loop: false };  // skip: auto-advance when a clip ends; loop: wrap back to the first clip
 export let clips = [], cur = null, has3d = false;
 let mesh = null, time = 0, playing = false, speed = 1, flat = false;
 
@@ -30,6 +30,7 @@ export function getMap(url) {
 
 export const readClips = url => unzip(url).then(b => JSON.parse(new TextDecoder().decode(b)));
 export function init() {
+  wire();
   has3d = !!window.WebGLRenderingContext && View3D.init($("eyes"));
   if (!has3d) { $("v3").disabled = true; setView(true); }
   // the graphics driver can drop a page's 3D view. What people answered is saved, so a fresh page picks up where they were
@@ -47,7 +48,6 @@ export function show(i, go) {
   cur.i = i; cur.end = cur.frames.length - 1; time = 0;
   cur.walk ||= walks(cur); cur.fell ||= falls(cur);
   cur.last = Math.min(cur.mark[1], cur.frames[cur.end][0]);
-  $("after").hidden = true;
   $("prev").disabled = i === 0; $("next").disabled = i === clips.length - 1;
   const total = cur.frames[cur.end][0], a = Math.max(0, cur.mark[0] / total), b = Math.min(1, cur.mark[1] / total);
   $("mark").style.left = a * 100 + "%"; $("mark").style.width = (b - a) * 100 + "%";
@@ -58,18 +58,13 @@ export function show(i, go) {
   draw();
 }
 let auto = 0;
-function over() { // a clip has ended: go on to the next one unless they step in
-  if (document.body.classList.contains("intro")) return void setTimeout(() => { if (document.body.classList.contains("intro")) show((cur.i + 1) % clips.length, true); }, 700);
+function over() { // a clip has ended: go on to the next one while nobody has stepped in
+  if (!on.skip) return;
   const more = cur.i + 1 < clips.length;
-  if (more && on.skip) return void (auto = setTimeout(() => step(1), 600));
-  auto = setTimeout(() => {
-    $("after").hidden = false; $("onward").hidden = !more;
-    if (!more) return;
-    $("onward_text").textContent = `Clip ${cur.i + 2} of ${clips.length}`;
-    $("onward").classList.add("run"); auto = setTimeout(() => step(1), 2200);
-  }, 700);
+  if (!more && !on.loop) return;
+  auto = setTimeout(() => { if (on.skip && cur) show(more ? cur.i + 1 : 0, true); }, 600);
 }
-const hold = () => { clearTimeout(auto); $("onward").classList.remove("run"); $("after").hidden = true; };
+const hold = () => { clearTimeout(auto); };
 
 // ---------- playing
 export function play() {
@@ -93,6 +88,8 @@ export function play() {
 play.run = 0;
 export function stop() { hold(); playing = false; icon($("play"), "play"); $("play").setAttribute("aria-label", "Play"); }
 export const toggle = () => playing ? stop() : play();
+export const isPlaying = () => playing;
+export const stepTick = d => { if (!cur || playing) return; stop(); $("bigplay").hidden = true; frameAt(Math.max(0, Math.min(cur.end, Math.round(time) + d))); };
 export const step = d => { const i = cur ? cur.i + d : -1; if (i >= 0 && i < clips.length) show(i, true); };
 function setView(to2d) {
   flat = to2d;
@@ -146,7 +143,7 @@ function moment() {
 function draw() {
   if (!cur || !mesh) return;
   const m = moment();
-  $("time").value = time; $("time").style.setProperty("--at", time / cur.end * 100 + "%");
+  $("time").value = time; { const at = time / cur.end * 100 + "%"; $("time").style.setProperty("--at", at); $("time").parentElement.style.setProperty("--at", at); }
   if (!cur.watched && m.t >= cur.last && !document.body.classList.contains("intro")) { cur.watched = true; on.watched(cur.i); }
   if (flat) { above(m); chart(); } else eyes(m);
 }
@@ -280,12 +277,13 @@ function chart() {
 }
 
 // ---------- its buttons
-$("again").onclick = play; $("onward").onclick = () => step(1);
-$("play").onclick = toggle; $("bigplay").onclick = play; $("over").onclick = toggle;
-$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
-$("time").oninput = e => { if (!cur) return; stop(); $("bigplay").hidden = true; time = +e.target.value; draw(); };
-$("speed").onclick = () => { speed = speed === 1 ? .5 : speed === .5 ? .25 : 1; $("speed").textContent = { 1: "1x", .5: "½x", .25: "¼x" }[speed]; };
-$("v3").onclick = () => setView(false); $("v2").onclick = () => setView(true);
+function wire() {      // called by init() so the page can build its DOM first
+  $("play").onclick = toggle; $("bigplay").onclick = play; $("over").onclick = toggle;
+  $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+  $("time").oninput = e => { if (!cur) return; stop(); $("bigplay").hidden = true; time = +e.target.value; draw(); };
+  $("speed").onclick = () => { speed = speed === 1 ? .5 : speed === .5 ? .25 : 1; $("speed").textContent = { 1: "1x", .5: "0.5x", .25: "0.25x" }[speed]; };
+  $("v3").onclick = () => setView(false); $("v2").onclick = () => setView(true);
+}
 export function keys(e) { // true if the viewer took the key
   if (e.ctrlKey || e.metaKey || e.altKey) return true;
   const k = e.key.toLowerCase(), slider = e.target === $("time");

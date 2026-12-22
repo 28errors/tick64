@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tick64 match report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="report/report.css">
+</head>
+<body data-page="match">
+
+<header class="topbar">
+  <a href="./" class="logo">tick64</a>
+  <nav aria-label="Main"></nav>
+  <a href="./#upload" class="up">Upload a demo</a>
+</header>
+
+<main>
+  <section class="replay" id="replay" aria-label="Match report"></section>
+
+  <section class="gonewrap" id="gone" hidden>
+    <h1>This match isn't available anymore</h1>
+    <p class="lead" id="gone-detail">Scans are kept for a short while on the computer that ran them. Upload the recording again to get a fresh report.</p>
+
+    <form class="drop" id="gone-upload" tabindex="0" action="#" novalidate aria-label="Upload a match recording">
+      <div class="dz" data-state="idle">
+        <span class="icn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ECECEC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"></path></svg></span>
+        <span class="t">Drop your .dem file here</span>
+        <label class="pick" for="demo-match">Choose a file</label>
+        <input class="vh" id="demo-match" type="file" accept=".dem,.gz,.bz2,.zst">
+        <span class="hint">.dem, .dem.gz, .dem.bz2 or .dem.zst. Results in about 2 minutes.</span>
+        <p class="err-line" role="alert" hidden></p>
+      </div>
+      <div class="dz" data-state="busy" hidden>
+        <span class="spin" aria-hidden="true"></span>
+        <span class="file mono"></span>
+        <span class="pct" aria-live="polite"></span>
+        <div class="bar" role="progressbar" aria-label="Upload and scan progress"><i></i></div>
+        <button type="button" class="pick ghost cancel">Cancel</button>
+      </div>
+      <div class="dz" data-state="err" hidden>
+        <span class="icn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6B5A" stroke-width="1.8" stroke-linecap="round"><path d="M12 7v6M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg></span>
+        <span class="msg"></span>
+        <button type="button" class="pick ghost again">Try another file</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer class="foot"><div class="in">
+  <span class="logo">tick64</span>
+  <span class="far">Not affiliated with Valve.</span>
+</div></footer>
+
+<script src="play/cs_models.js"></script>
+<script src="play/view3d.js"></script>
+<script src="play/gif.js"></script>
+<script type="module" src="report/app.js"></script>
+</body>
+</html>
